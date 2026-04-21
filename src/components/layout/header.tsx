@@ -19,10 +19,10 @@ const navLinks = [
 const Header = () => {
   return (
     <header className="sticky top-4 z-50 w-full px-4">
-      <div className="mx-auto flex h-16 max-w-screen-xl items-center rounded-full bg-card px-6 shadow-lg border">
+      <div className="mx-auto flex h-16 max-w-screen-xl items-center rounded-full bg-card px-4 shadow-lg border md:px-6">
         {/* Left: Logo */}
         <div className="flex-1 flex justify-start">
-          <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className="flex items-center">
             <Logo />
           </Link>
         </div>
@@ -41,7 +41,7 @@ const Header = () => {
         </nav>
 
         {/* Right: Icons and Mobile Menu */}
-        <div className="flex-1 flex items-center justify-end space-x-2">
+        <div className="flex-1 flex items-center justify-end space-x-1 sm:space-x-2">
           <SearchBar />
           <CartIcon />
           <UserNav />

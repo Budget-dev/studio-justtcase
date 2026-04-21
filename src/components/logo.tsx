@@ -18,25 +18,26 @@ export const Logo = ({ className }: { className?: string }) => {
     color: 'transparent', // Fallback
   };
 
-  // Render the full logo only on the client after mounting.
-  // This avoids hydration mismatch caused by the inline styles.
+  // On the server, and on initial client render, we render a simple version
+  // to avoid hydration mismatch from the complex gradient styles.
   if (!isMounted) {
-    // Render a simple placeholder on the server to avoid hydration errors
-    // and layout shift. The styling is simplified.
     return (
-       <div className={cn("flex items-baseline space-x-2", className)}>
+       <div className={cn("flex items-center", className)}>
+          {/* Unstyled but structurally identical version */}
           <div className="font-headline font-bold text-3xl tracking-tighter flex items-center">
-            <span>JC</span>
+             <span className="relative" style={{ top: '-0.08em' }}>J</span>
+             <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
           </div>
-          <span className="font-headline font-semibold text-2xl">
+          <span className="font-headline font-semibold text-2xl ml-2 hidden md:inline">
             Justtcase
           </span>
        </div>
     );
   }
 
+  // After mounting on the client, we render the fully styled version.
   return (
-    <div className={cn("flex items-baseline space-x-2", className)}>
+    <div className={cn("flex items-center", className)}>
       <div
         className="font-headline font-bold text-3xl tracking-tighter flex items-center"
         style={logoStyle}
@@ -45,7 +46,7 @@ export const Logo = ({ className }: { className?: string }) => {
         <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
       </div>
       <span
-        className="font-headline font-semibold text-2xl"
+        className="font-headline font-semibold text-2xl ml-2 hidden md:inline"
         style={logoStyle}
       >
         Justtcase
