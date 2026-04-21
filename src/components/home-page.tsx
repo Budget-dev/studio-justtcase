@@ -8,7 +8,8 @@ import { ArrowRight, Star, Check } from 'lucide-react';
 
 const HomePage = () => {
   const { products } = useProducts();
-  const featuredProducts = products.slice(0, 4);
+  
+  const brands = [...new Set(products.map(p => p.category))].sort();
 
   const premiumFeatures = [
     "Military-Grade Drop Protection",
@@ -85,26 +86,28 @@ const HomePage = () => {
         </div>
       </section>
 
-
-      {/* Featured Products Section */}
-      <section className="py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4">
-            <span className="font-bold text-2xl bg-primary text-primary-foreground rounded-full flex items-center justify-center h-10 w-10">N</span>
-            <div>
-              <h2 className="text-3xl md:text-4xl font-bold">Featured Products</h2>
-              <p className="text-muted-foreground">
-                Handpicked for you, from our latest collection.
-              </p>
+      {brands.map((brand) => (
+        <section key={brand} className="py-12 md:py-20">
+          <div className="container mx-auto px-4">
+            <div className="flex justify-between items-center mb-10">
+              <h2 className="text-3xl md:text-4xl font-bold">{brand} Cases</h2>
+              <Button asChild variant="outline" className="font-bold group">
+                <Link href="/products">
+                  View All <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {products
+                .filter(p => p.category === brand)
+                .slice(0, 4)
+                .map(product => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
             </div>
           </div>
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {featuredProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      ))}
     </div>
   );
 };
