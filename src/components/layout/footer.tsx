@@ -13,9 +13,7 @@ const Footer = () => {
   const footerLinks = [
     { title: 'Shop', links: [
         { name: 'All Products', href: '/products' }, 
-        { name: 'Electronics', href: '/products' }, 
-        { name: 'Apparel', href: '/products' }, 
-        { name: 'Accessories', href: '/products' }] 
+      ] 
     },
     { title: 'Company', links: [
         { name: 'About Us', href: '/about' }, 
@@ -31,7 +29,7 @@ const Footer = () => {
 
   return (
     <footer className="bg-card border-t">
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-8">
           <div className="md:col-span-2 lg:col-span-2">
              <Link href="/" className="flex items-center space-x-2">
@@ -71,11 +69,8 @@ const Footer = () => {
             ))}
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Logo />
-            <p>&copy; {new Date().getFullYear()} Justtcase Commerce. All rights reserved.</p>
-          </div>
+        <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
+          <p>&copy; {new Date().getFullYear()} Justtcase Commerce. All rights reserved.</p>
         </div>
       </div>
     </footer>
