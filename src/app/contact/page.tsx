@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, Instagram } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const contactSchema = z.object({
@@ -65,24 +65,24 @@ export default function ContactPage() {
                 </Card>
                 <div className="space-y-8 flex flex-col justify-center">
                     <div className="flex items-center gap-4">
-                        <div className="bg-primary text-primary-foreground p-3 rounded-full"><MapPin className="h-5 w-5"/></div>
+                        <div className="bg-primary text-primary-foreground p-3 rounded-full"><Phone className="h-5 w-5"/></div>
                         <div>
-                            <h3 className="text-lg font-semibold">Our Office</h3>
-                            <p className="text-muted-foreground">123 Case Street, Tech City, 560100</p>
+                            <h3 className="text-lg font-semibold">Whatsapp</h3>
+                            <a href="https://wa.me/917036399899" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">+91 7036 399 899</a>
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
                          <div className="bg-primary text-primary-foreground p-3 rounded-full"><Mail className="h-5 w-5"/></div>
                         <div>
-                            <h3 className="text-lg font-semibold">Email Us</h3>
-                            <a href="mailto:support@justtcase.com" className="text-muted-foreground hover:text-primary">support@justtcase.com</a>
+                            <h3 className="text-lg font-semibold">Mail</h3>
+                            <a href="mailto:queriesjusttcase@gmail.com" className="text-muted-foreground hover:text-primary">queriesjusttcase@gmail.com</a>
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
-                        <div className="bg-primary text-primary-foreground p-3 rounded-full"><Phone className="h-5 w-5"/></div>
+                        <div className="bg-primary text-primary-foreground p-3 rounded-full"><Instagram className="h-5 w-5"/></div>
                         <div>
-                            <h3 className="text-lg font-semibold">Call Us</h3>
-                            <a href="tel:+911234567890" className="text-muted-foreground hover:text-primary">+91 123 456 7890</a>
+                            <h3 className="text-lg font-semibold">Instagram</h3>
+                            <a href="https://instagram.com/justtcase" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary">@justtcase</a>
                         </div>
                     </div>
                 </div>
