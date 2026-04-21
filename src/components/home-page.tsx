@@ -14,8 +14,8 @@ const HomePage = () => {
   return (
     <div className="animate-in fade-in-50 duration-500">
       {/* Banner Section */}
-      <section className="w-full">
-        <div className="container mx-auto px-4 pt-4">
+      <section className="w-full pt-4">
+        <div className="container mx-auto px-4">
           <div className="relative aspect-[19/6] w-full rounded-lg overflow-hidden">
             <Image
               src="https://res.cloudinary.com/di9vo2r12/image/upload/v1776773150/c336a1a4-9d28-400f-b32d-5bacefea6158_gixjy6.png"
