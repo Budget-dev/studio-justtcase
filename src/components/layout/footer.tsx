@@ -9,9 +9,22 @@ const Footer = () => {
   ];
 
   const footerLinks = [
-    { title: 'Shop', links: [{ name: 'All Products', href: '/products' }, { name: 'Electronics', href: '/products' }, { name: 'Apparel', href: '/products' }, { name: 'Accessories', href: '/products' }] },
-    { title: 'Company', links: [{ name: 'About Us', href: '#' }, { name: 'Careers', href: '#' }, { name: 'Press', href: '#' }] },
-    { title: 'Support', links: [{ name: 'Contact', href: '#' }, { name: 'FAQ', href: '#' }, { name: 'Shipping & Returns', href: '#' }] },
+    { title: 'Shop', links: [
+        { name: 'All Products', href: '/products' }, 
+        { name: 'Electronics', href: '/products' }, 
+        { name: 'Apparel', href: '/products' }, 
+        { name: 'Accessories', href: '/products' }] 
+    },
+    { title: 'Company', links: [
+        { name: 'About Us', href: '/about' }, 
+        { name: 'Careers', href: '/careers' }, 
+        { name: 'Press', href: '/press' }] 
+    },
+    { title: 'Support', links: [
+        { name: 'Contact', href: '/contact' }, 
+        { name: 'FAQ', href: '/faq' }, 
+        { name: 'Shipping & Returns', href: '/shipping-returns' }] 
+    },
   ];
 
   return (
