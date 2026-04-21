@@ -49,5 +49,15 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
 
 export function initiateGoogleSignIn(authInstance: Auth): void {
   const provider = new GoogleAuthProvider();
-  signInWithPopup(authInstance, provider);
+  signInWithPopup(authInstance, provider)
+    .catch((error) => {
+      // This is a common scenario and not a "real" error.
+      // We can safely ignore it or log it for debugging if needed.
+      if (error.code === 'auth/popup-closed-by-user') {
+        console.log('Sign-in popup closed by user.');
+      } else {
+        // For other errors, log them to the console.
+        console.error('Google sign-in error:', error);
+      }
+    });
 }
