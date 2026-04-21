@@ -1,35 +1,105 @@
+'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
+import { ShieldCheck, Palette, MapPin, Sparkles } from 'lucide-react';
 
 export default function AboutPage() {
+  const missionPoints = [
+    {
+      icon: <Palette className="h-10 w-10 text-accent" />,
+      title: 'Uncompromising Design',
+      description:
+        "We bridge the gap between aesthetic and armor. You shouldn't have to choose. Our cases are designed to be as beautiful as they are tough.",
+    },
+    {
+      icon: <MapPin className="h-10 w-10 text-accent" />,
+      title: 'Hyderabad Heartbeat',
+      description:
+        'Born in Hyderabad, India, we are a fresh face in the industry, infusing local passion and global standards into every product we create.',
+    },
+    {
+      icon: <Sparkles className="h-10 w-10 text-accent" />,
+      title: 'Everyday Extraordinary',
+      description:
+        'We are a team of tech enthusiasts and designers driven by the challenge of transforming an everyday essential into an extraordinary experience.',
+    },
+  ];
+
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="text-center mb-12">
-        <h1 className="font-headline text-4xl md:text-5xl font-bold">About JustCase</h1>
-        <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
-            We believe that the best products are born from a passion for quality and an obsession with detail. JustCase started with a simple idea: to create phone accessories that we would want to use ourselves.
-        </p>
-      </div>
-      <div className="grid md:grid-cols-2 gap-12 items-center">
-        <div>
-          <h2 className="font-headline text-3xl font-bold">Our Philosophy</h2>
-          <p className="mt-4 text-muted-foreground">
-            That means premium materials, thoughtful design, and protection you can trust. From our design studio to your pocket, every product is a testament to our commitment to excellence. We're a team of designers, engineers, and tech enthusiasts dedicated to perfecting the everyday carry.
-          </p>
-           <p className="mt-4 text-muted-foreground">
-            We source only the finest materials and subject our products to rigorous testing to ensure they not only look great but also stand the test of time. Your trust is our priority, and we're committed to delivering a product that you'll love.
+    <div className="animate-in fade-in-50 duration-500">
+      {/* Hero Section */}
+      <section className="relative h-[40vh] w-full text-primary-foreground">
+        <Image
+          src="https://picsum.photos/seed/about-hero/1200/400"
+          alt="Abstract design background"
+          data-ai-hint="abstract design"
+          fill
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-primary/70" />
+        <div className="relative h-full flex flex-col items-center justify-center text-center p-4">
+          <h1 className="font-headline text-4xl md:text-6xl font-bold mt-4 drop-shadow-lg">
+            Aesthetic Meets Armor.
+          </h1>
+          <p className="mt-2 max-w-2xl text-lg md:text-xl drop-shadow">
+            Your phone is your life. We build the cases that protect it without compromise.
           </p>
         </div>
-        <div className="aspect-video relative rounded-lg overflow-hidden shadow-lg">
-           <Image
-            src="https://picsum.photos/seed/about/800/600"
-            alt="Our Team at work"
-            data-ai-hint="team work office"
-            fill
-            className="object-cover"
-          />
+      </section>
+
+      {/* Our Story Section */}
+      <section className="container mx-auto px-4 py-16">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 className="font-headline text-3xl font-bold">Our Story</h2>
+            <p className="mt-4 text-muted-foreground">
+              We didn't start JUSTTCASE because the world needed another phone case brand. We started it because your phone is more than just a device—it’s your office, your memory keeper, and your constant companion.
+            </p>
+            <p className="mt-4 text-muted-foreground">
+              We felt the industry was split between bulky "tanks" that felt like bricks and flimsy "fashion" cases that didn't actually protect anything. We knew there had to be a better way.
+            </p>
+          </div>
+          <div className="aspect-square relative rounded-lg overflow-hidden shadow-lg">
+            <Image
+              src="https://picsum.photos/seed/about-story/800/800"
+              alt="Design process sketches"
+              data-ai-hint="design sketch"
+              fill
+              className="object-cover"
+            />
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Mission Section */}
+      <section className="bg-card py-16">
+        <div className="container mx-auto px-4 text-center">
+            <h2 className="font-headline text-3xl font-bold mb-10">Why We're Different</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {missionPoints.map((point) => (
+                <div key={point.title} className="flex flex-col items-center">
+                    {point.icon}
+                    <h3 className="text-xl font-semibold mt-4">{point.title}</h3>
+                    <p className="text-muted-foreground mt-2 max-w-xs">{point.description}</p>
+                </div>
+            ))}
+            </div>
+        </div>
+      </section>
+
+
+      {/* The Promise Section */}
+      <section className="container mx-auto px-4 py-16">
+        <div className="max-w-3xl mx-auto text-center">
+           <div className="flex justify-center mb-6">
+                <ShieldCheck className="h-16 w-16 text-accent" />
+            </div>
+          <h2 className="font-headline text-3xl font-bold">The Justtcase Promise</h2>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Every case we drop is tested for the real world—the accidental drops from your lap, the coffee spills on your desk, and all the "oops" moments in between. We’re new, we’re hungry to prove ourselves, and we’re here to ensure your tech stays as flawless as the day you unboxed it.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
