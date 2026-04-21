@@ -71,8 +71,8 @@ export default function JusttcaseAdminPage() {
     setProductToDelete(null);
   };
 
-  // Show a skeleton loader while auth state is being determined.
-  if (isUserLoading) {
+  // Show a skeleton loader while auth state is being determined, or if there is no user (and a redirect is imminent).
+  if (isUserLoading || !user) {
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="flex justify-center items-center h-[60vh]">
@@ -82,9 +82,8 @@ export default function JusttcaseAdminPage() {
     );
   }
 
-  // After loading, if the user is not the admin, show Access Denied.
-  // This prevents the main admin UI from rendering for non-admins.
-  if (!user || user.email !== ADMIN_EMAIL) {
+  // After loading, if the logged-in user is not the admin, show Access Denied.
+  if (user.email !== ADMIN_EMAIL) {
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="flex flex-col items-center justify-center h-[60vh] text-center">
