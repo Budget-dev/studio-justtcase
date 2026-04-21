@@ -20,7 +20,8 @@ const HomePage = () => {
 
   const banners = [
     "https://res.cloudinary.com/di9vo2r12/image/upload/v1776773150/c336a1a4-9d28-400f-b32d-5bacefea6158_gixjy6.png",
-    "https://res.cloudinary.com/di9vo2r12/image/upload/q_auto/f_auto/v1776774472/ChatGPT_Image_Apr_21_2026_05_56_22_PM_dkavdu.png"
+    "https://res.cloudinary.com/di9vo2r12/image/upload/q_auto/f_auto/v1776774472/ChatGPT_Image_Apr_21_2026_05_56_22_PM_dkavdu.png",
+    "https://res.cloudinary.com/di9vo2r12/image/upload/q_auto/f_auto/v1776774580/ChatGPT_Image_Apr_21_2026_05_59_23_PM_j2reqy.png"
   ];
 
   const plugin = React.useRef(
