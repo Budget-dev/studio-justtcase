@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { Home, Package, Info, Mail, Menu, Search, User } from 'lucide-react';
+import { Home, Package, Info, Mail, Menu } from 'lucide-react';
 import CartIcon from '@/components/cart/cart-icon';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { UserNav } from '@/components/auth/user-nav';
+import { SearchBar } from '../search/search-bar';
 
 const navLinks = [
   { href: '/', label: 'Home', icon: Home },
@@ -39,15 +41,9 @@ const Header = () => {
 
         {/* Right: Icons and Mobile Menu */}
         <div className="flex-1 flex items-center justify-end space-x-2">
-          <Button variant="ghost" size="icon" className="hidden sm:inline-flex">
-            <Search className="h-5 w-5" />
-            <span className="sr-only">Search</span>
-          </Button>
+          <SearchBar />
           <CartIcon />
-          <Button variant="ghost" size="icon" className="hidden sm:inline-flex">
-            <User className="h-5 w-5" />
-            <span className="sr-only">Account</span>
-          </Button>
+          <UserNav />
           {/* Mobile Menu */}
           <div className="md:hidden">
             <Sheet>
