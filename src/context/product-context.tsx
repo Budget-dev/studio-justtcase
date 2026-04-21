@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import type { Product } from '@/lib/types';
-import { products as initialProducts } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 
 interface ProductContextType {
@@ -16,7 +15,7 @@ interface ProductContextType {
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export const ProductProvider = ({ children }: { children: ReactNode }) => {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>([]);
   const { toast } = useToast();
 
   const addProduct = (productData: Omit<Product, 'id'>) => {
