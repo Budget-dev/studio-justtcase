@@ -1,5 +1,7 @@
 import type { Product } from './types';
 
+const newImageUrl = 'https://res.cloudinary.com/di9vo2r12/image/upload/q_auto/f_auto/v1776774667/WhatsApp_Image_2026-04-21_at_5.16.44_PM_ngdfad.jpg';
+
 // The initial product data is now managed via the admin panel.
 // This array is intentionally left empty.
 export const products: Product[] = [
@@ -9,7 +11,7 @@ export const products: Product[] = [
     description: 'Experience the perfect blend of style and protection with the Stealth Armor Case. Engineered with a shock-absorbent dual-layer, this case shields your iPhone 15 Pro from drops, scratches, and daily wear and tear. Its slim profile maintains the sleek look of your device, while the matte finish provides a secure, non-slip grip. Fully compatible with wireless charging, it offers both convenience and peace of mind.',
     price: 2499.00,
     category: 'Apple',
-    imageUrl: 'https://picsum.photos/seed/1/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'black iphone case',
     ratingText: 'Rated 4.8 Stars',
     specifications: [
@@ -26,7 +28,7 @@ export const products: Product[] = [
     description: 'Showcase the stunning design of your Samsung Galaxy S24 with the Crystal Clear Case. Made from anti-yellowing materials, it ensures long-lasting transparency. While being incredibly slim and lightweight, it provides essential protection against scratches and minor bumps. The precise cutouts offer easy access to all ports and buttons, and it fully supports wireless charging.',
     price: 1999.00,
     category: 'Samsung',
-    imageUrl: 'https://picsum.photos/seed/2/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'clear samsung case',
     ratingText: 'Rated 4.5 Stars',
     specifications: [
@@ -41,7 +43,7 @@ export const products: Product[] = [
     description: 'For those who need maximum durability, the Rugged Guard for the Google Pixel 8 is the ultimate choice. Its multi-layered construction absorbs and disperses impact, providing superior protection from heavy drops and shocks. The textured sides enhance grip, preventing accidental slips. Despite its toughness, it remains compatible with wireless charging.',
     price: 2999.00,
     category: 'Google',
-    imageUrl: 'https://picsum.photos/seed/3/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'rugged pixel case',
     ratingText: 'Rated 4.9 Stars',
      specifications: [
@@ -57,7 +59,7 @@ export const products: Product[] = [
     description: 'The iconic Sandstone Finish case is back for the OnePlus 12. This case provides a unique textured grip that feels great in hand and resists fingerprints. It offers a snug fit and reliable protection from everyday bumps and scratches without adding bulk. It’s the perfect accessory for those who appreciate both form and function.',
     price: 2199.00,
     category: 'OnePlus',
-    imageUrl: 'https://picsum.photos/seed/4/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'sandstone oneplus case',
     ratingText: 'Rated 4.7 Stars',
      specifications: [
@@ -72,7 +74,7 @@ export const products: Product[] = [
     description: 'Crafted from premium genuine leather, this folio case develops a beautiful patina over time. It features three card slots and a pocket for cash, allowing you to carry your essentials in one stylish package. The folio cover protects your screen, and a soft microfiber lining prevents scratches.',
     price: 3499.00,
     category: 'Apple',
-    imageUrl: 'https://picsum.photos/seed/5/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'leather iphone case',
     ratingText: 'Rated 4.9 Stars',
     specifications: [
@@ -87,7 +89,7 @@ export const products: Product[] = [
     description: 'The Slim Fit case is designed for the ultimate minimalist. It adds virtually no bulk to your Samsung Galaxy S24 Ultra while protecting it from scuffs and scratches. The smooth, matte finish provides a comfortable grip and resists fingerprints, keeping your device looking pristine.',
     price: 1799.00,
     category: 'Samsung',
-    imageUrl: 'https://picsum.photos/seed/6/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'slim samsung case',
     ratingText: 'Rated 4.6 Stars',
      specifications: [
@@ -102,7 +104,7 @@ export const products: Product[] = [
     description: 'A unique case made from recycled materials with a soft, tactile fabric finish. It not only looks great but also provides excellent grip and protection. The raised edges protect your screen and camera, and the case is fully compatible with wireless charging.',
     price: 2599.00,
     category: 'Google',
-    imageUrl: 'https://picsum.photos/seed/7/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'fabric pixel case',
     ratingText: 'Rated 4.8 Stars',
      specifications: [
@@ -117,7 +119,7 @@ export const products: Product[] = [
     description: 'The Karbon Bumper Case offers robust protection with a sleek, industrial design. The real Kevlar® fiber provides exceptional shock resistance and durability. The case wraps around the edges of your device for an enhanced grip and a secure fit, ensuring your OnePlus 12R is safe from drops.',
     price: 3199.00,
     category: 'OnePlus',
-    imageUrl: 'https://picsum.photos/seed/8/600/600',
+    imageUrl: newImageUrl,
     imageHint: 'carbon fiber oneplus case',
     ratingText: 'Rated 4.9 Stars',
      specifications: [
