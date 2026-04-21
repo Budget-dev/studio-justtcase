@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useUser, useAuth } from '@/firebase';
 import Link from 'next/link';
+import { User } from 'lucide-react';
 
 export function UserNav() {
   const { user, isUserLoading } = useUser();
@@ -38,8 +39,11 @@ export function UserNav() {
 
   if (!user) {
     return (
-      <Button asChild>
-        <Link href="/login">Login</Link>
+      <Button asChild variant="ghost" size="icon">
+        <Link href="/login">
+          <User className="h-6 w-6" />
+          <span className="sr-only">Login</span>
+        </Link>
       </Button>
     );
   }
