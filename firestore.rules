@@ -1,0 +1,239 @@
+/**
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership security model. All private user data,
+ * including profiles, carts, and orders, is isolated within a user-specific data tree.
+ * Access is granted by matching the authenticated user's ID (request.auth.uid) with
+ * the document path, ensuring users can only ever access their own information.
+ * Publicly readable data, like the product catalog, is structurally segregated into a
+ * separate top-level collection with different access controls.
+ *
+ * Data Structure:
+ * The data is organized into two main branches:
+ * 1. /users/{userId}/... : A hierarchical structure containing all data private to a
+ *    specific user. This includes their profile, cart, orders, and preferences.
+ * 2. /products/{productId} : A flat, top-level collection for all product data, which
+ *    is intended for public read access.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is Disabled: Listing documents in the top-level `/users`
+ *   collection is explicitly forbidden to protect user privacy.
+ * - Admin-Managed Public Content: The `/products` collection is publicly readable by
+ *   anyone, but write operations (create, update, delete) are restricted to
+ *   administrators, whose UIDs are managed in a separate `/admin_roles` collection.
+ * - Path-Based Authorization: Rules heavily rely on the document path for authorization
+ *   checks, which is highly performant and avoids costly cross-document `get()` calls.
+ * - Data Integrity: On creation, documents inside a user's tree (like Orders or Carts)
+ *   must contain a `userId` field that matches the path, creating a permanent,
+ *   verifiable link to the owner. This field is enforced as immutable on updates.
+ *
+ * Denormalization for Authorization:
+ * This ruleset leverages denormalization for both security and performance. Documents
+ * such as `Order` and `Cart` contain a `userId` field. While authorization is primarily
+ * determined by the path (`/users/{userId}`), this denormalized field serves as a
+ * critical secondary check to ensure data integrity and prevent any mis-linking of data
+ * to the wrong user.
+ *
+ * Structural Segregation:
+ * The ruleset separates private user data (`/users/{userId}`) from public product data
+ * (`/products`). This clear separation allows for simple, powerful rules for each
+ * collection. It ensures that queries for public data are fast and never risk leaking
+ * private information, while queries for user data are inherently filtered to only
+ * the signed-in user's documents.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Verifies that the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Verifies that the authenticated user's UID matches the provided userId.
+     * This is the cornerstone of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies ownership for an existing document. Used for safe updates and deletes.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Checks if the requesting user is an administrator.
+     * Admin UIDs are stored as document IDs in the /admin_roles collection.
+     * This collection must be managed manually or through a trusted backend process.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid));
+    }
+
+    /**
+     * Validates that a user is creating their own profile document and that the
+     * document's internal `id` field matches their user ID, ensuring integrity.
+     */
+    function isCreatingOwnProfile(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+
+    /**
+     * Validates that an owner is updating their profile and that the critical `id`
+     * field is immutable, preventing ownership transfer.
+     */
+    function isUpdatingOwnImmutableProfile(userId) {
+      return isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+    }
+    
+    /**
+     * Validates that an owner is creating a child document (e.g., Cart, Order)
+     * and that the document's internal `userId` field matches their user ID.
+     */
+    function isCreatingOwnedDoc(userId) {
+      return isOwner(userId) && request.resource.data.userId == userId;
+    }
+
+    /**
+     * Validates that an owner is updating their child document and that the
+     * critical `userId` field is immutable.
+     */
+    function isUpdatingOwnedImmutableDoc(userId) {
+      return isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+    }
+
+    // -------------------------------------------------------------------------
+    // User Profiles (/users)
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user can create their own profile document.
+     * @deny (get) A user trying to read another user's profile.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // CRITICAL: Prevents listing all users.
+      allow create: if isCreatingOwnProfile(userId);
+      allow update: if isUpdatingOwnImmutableProfile(userId);
+      allow delete: if isExistingOwner(userId);
+
+      // -----------------------------------------------------------------------
+      // User Cart (/users/{userId}/cart)
+      // -----------------------------------------------------------------------
+
+      /**
+       * @description Manages access to a user's shopping cart document.
+       * @path /users/{userId}/cart/{cartId}
+       * @allow (create) The owner can create a cart document in their own user space.
+       * @deny (update) Another user attempts to modify the owner's cart.
+       * @principle Enforces document ownership and validates relational integrity via the 'userId' field.
+       */
+      match /cart/{cartId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnedDoc(userId);
+        allow update: if isUpdatingOwnedImmutableDoc(userId);
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Manages access to items within a user's cart.
+         * @path /users/{userId}/cart/{cartId}/items/{cartItemId}
+         * @allow (get, list, create, update, delete) The owner of the cart can fully manage its items.
+         * @deny (any) Any user who is not the owner of the parent cart.
+         * @principle Inherits ownership from the parent path for simple, efficient rules.
+         */
+        match /items/{cartItemId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // User Orders (/users/{userId}/orders)
+      // -----------------------------------------------------------------------
+
+      /**
+       * @description Controls access to a user's order history.
+       * @path /users/{userId}/orders/{orderId}
+       * @allow (create) The owner can create a new order document in their own history.
+       * @deny (delete) A user trying to delete their own past order. (Here, we allow it, but a real app might set to false).
+       * @principle Enforces document ownership and validates relational integrity via the 'userId' field.
+       */
+      match /orders/{orderId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnedDoc(userId);
+        allow update: if isUpdatingOwnedImmutableDoc(userId);
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Manages access to items within a confirmed order.
+         * @path /users/{userId}/orders/{orderId}/items/{orderItemId}
+         * @allow (get, list) The owner of the order can read the items within it.
+         * @deny (create, update, delete) No user, including the owner, can modify the items of a placed order.
+         * @principle Inherits ownership from the parent path and enforces immutability for placed orders.
+         */
+        match /items/{orderItemId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if false; // Order items are immutable once created.
+          allow update: if false;
+          allow delete: if false;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // User Preferences (/users/{userId}/preferences)
+      // -----------------------------------------------------------------------
+      
+      /**
+       * @description Controls access to a user's product preferences.
+       * @path /users/{userId}/preferences/{preferenceId}
+       * @allow (update) The owner can update their preferences document.
+       * @deny (get) Another user trying to read someone else's preferences.
+       * @principle Enforces document ownership and validates relational integrity via the 'userId' field.
+       */
+      match /preferences/{preferenceId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnedDoc(userId);
+        allow update: if isUpdatingOwnedImmutableDoc(userId);
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Public Product Catalog (/products)
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Defines access for the public product catalog.
+     * @path /products/{productId}
+     * @allow (get, list) Any user, signed in or not, can view products.
+     * @deny (create) A regular authenticated user trying to add a new product.
+     * @principle Allows public read access but restricts all write operations to administrators.
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}

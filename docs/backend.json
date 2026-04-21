@@ -1,0 +1,442 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user profile with basic contact information for the e-commerce application, primarily for managing carts and orders. Authentication details are handled by an external system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user, used for communication and potentially OTP login.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the user, primarily used for OTP login."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "phone"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a distinct item available for sale in the JustCase catalog, including phone cases, pouches, and electronics. Managed via the Admin Product Management Panel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the product, highlighting features and specifications."
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the primary image of the product.",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the product (e.g., 'Phone Case', 'Pouch', 'Electronics')."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Brand of the product, used for filtering and search results."
+        },
+        "stockQuantity": {
+          "type": "number",
+          "description": "Current number of units available in stock."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the product was added to the catalog.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the product details were last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "imageUrl",
+        "category",
+        "brand",
+        "stockQuantity"
+      ]
+    },
+    "Cart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Cart",
+      "type": "object",
+      "description": "Represents a user's shopping cart, containing items selected for purchase before checkout.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Cart entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who owns this cart. (Relationship: User 1:1 Cart)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the cart was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the cart was last updated (e.g., an item was added or removed).",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    },
+    "CartItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CartItem",
+      "type": "object",
+      "description": "Represents a single product entry within a user's shopping cart, indicating quantity and price at the time of addition.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CartItem entity."
+        },
+        "cartId": {
+          "type": "string",
+          "description": "Reference to the Cart this item belongs to. (Relationship: Cart 1:N CartItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product added to the cart. (Relationship: Product 1:N CartItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Number of units of the product in the cart."
+        },
+        "priceAtAddition": {
+          "type": "number",
+          "description": "Price of the product at the time it was added to the cart."
+        }
+      },
+      "required": [
+        "id",
+        "cartId",
+        "productId",
+        "quantity",
+        "priceAtAddition"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a completed or pending purchase transaction by a user, including payment confirmation details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who placed this order. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Timestamp when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total monetary amount of the order, including all items and potential shipping costs."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the order (e.g., 'Confirmed', 'Pending', 'Shipped', 'Delivered'). For this demo, primarily 'Confirmed'."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "The full shipping address for the order."
+        },
+        "paymentConfirmationDetails": {
+          "type": "string",
+          "description": "Details confirming the dummy payment transaction, such as a confirmation code or message."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the order record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the order record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "status",
+        "shippingAddress",
+        "paymentConfirmationDetails"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents a single product entry within a confirmed order, capturing the quantity and price at the time of purchase.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OrderItem entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product included in the order. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Number of units of the product purchased in this order item."
+        },
+        "priceAtPurchase": {
+          "type": "number",
+          "description": "Price of the product at the time it was purchased as part of the order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "priceAtPurchase"
+      ]
+    },
+    "UserPreference": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserPreference",
+      "type": "object",
+      "description": "Stores user-specified preferences used by the AI-powered product recommender tool to suggest relevant items.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserPreference entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User whose preferences are stored. (Relationship: User 1:1 UserPreference)"
+        },
+        "phoneModel": {
+          "type": "string",
+          "description": "The user's specified phone model (e.g., 'iPhone 13 Pro', 'Samsung Galaxy S22') for case recommendations."
+        },
+        "stylePreference": {
+          "type": "string",
+          "description": "User's preferred style for products (e.g., 'Minimalist', 'Rugged', 'Graphic', 'Transparent')."
+        },
+        "protectionNeeds": {
+          "type": "string",
+          "description": "User's desired level or type of protection (e.g., 'High Impact', 'Scratch Resistant', 'Lightweight', 'Waterproof')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when these preferences were initially set or created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when these preferences were last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles with basic contact information. This collection is private, accessible only by the user specified in the '{userId}' path segment, which must match 'request.auth.uid'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching 'request.auth.uid'."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Publicly accessible catalog of all products (phone cases, pouches, electronics). Read access is global. Write access is restricted to administrators. Includes 'brand' and 'category' for search and filtering.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cart",
+        "definition": {
+          "entityName": "Cart",
+          "schema": {
+            "$ref": "#/backend/entities/Cart"
+          },
+          "description": "Stores a user's single shopping cart. Accessible only by the owning user, identified by '{userId}' in the path. The document's 'userId' field must also match '{userId}' for robust rule validation.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this cart, matching 'request.auth.uid'."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cart/items/{cartItemId}",
+        "definition": {
+          "entityName": "CartItem",
+          "schema": {
+            "$ref": "#/backend/entities/CartItem"
+          },
+          "description": "Represents individual items within a user's shopping cart. Accessible only by the owning user (inferred from the parent '{userId}' path segment). Authorization is independent, derived from the path itself.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the parent cart."
+            },
+            {
+              "name": "cartItemId",
+              "description": "The unique identifier for this specific item within the cart."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores a user's placed orders. Accessible only by the owning user, identified by '{userId}' in the path. The document's 'userId' field must also match '{userId}' for robust rule validation.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who placed this order, matching 'request.auth.uid'."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier for this specific order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/items/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Represents individual products within a user's confirmed order. Accessible only by the owning user (inferred from the parent '{userId}' path segment). Authorization is independent, derived from the path itself.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the parent order."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier of the parent order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique identifier for this specific item within the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/preferences",
+        "definition": {
+          "entityName": "UserPreference",
+          "schema": {
+            "$ref": "#/backend/entities/UserPreference"
+          },
+          "description": "Stores user-specified preferences for product recommendations. Accessible only by the owning user, identified by '{userId}' in the path. The document's 'userId' field must also match '{userId}' for robust rule validation.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user whose preferences are stored, matching 'request.auth.uid'."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for JustCase is designed around the core principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure robust security, scalability, and debuggability. \n\n**Overall Strategy:**\n\n1.  **Path-Based Ownership for User Data:** All user-specific data (profiles, carts, orders, preferences) is organized under `/users/{userId}`. This strong hierarchical design ensures that access can be granted solely based on `request.auth.uid` matching the `{userId}` wildcard in the path, making security rules extremely simple and efficient. This satisfies the 'Private Data' and 'Use Hierarchical Paths for User-Owned Data' mandates.\n\n2.  **Structural Segregation for Public Data:** The `products` collection (`/products/{productId}`) is segregated for public read access. This ensures a homogeneous security posture, meaning all documents within this collection share the same read access requirements. Admin write access will be managed via a separate role-based access control mechanism, not a hierarchical dependency.\n\n**Authorization Independence (CRITICAL):**\n\n*   **User-Owned Data:** For collections like `/users/{userId}`, `/users/{userId}/cart`, `/users/{userId}/orders/{orderId}`, and `/users/{userId}/preferences`, authorization is achieved by matching `request.auth.uid` directly with the `{userId}` wildcard in the path. This eliminates the need for any `get()` calls to a parent document to determine ownership or permissions.\n*   **Nested User-Owned Data (e.g., CartItems, OrderItems):** For subcollections like `/users/{userId}/cart/items/{cartItemId}` and `/users/{userId}/orders/{orderId}/items/{orderItemId}`, the authorization context (`userId`) is inherently provided by the parent path segments. This means the `CartItem` and `OrderItem` documents themselves do not need to denormalize `userId` as it's already available in the path, effectively making authorization independent of fetching parent document data.\n*   **Denormalized Fields for Invariants:** For top-level user-owned documents like `Cart`, `Order`, and `UserPreference`, the `userId` field is explicitly included in the document data. While the primary authorization is from the path, this internal `userId` acts as a crucial invariant check in security rules (`resource.data.userId == userId`), reinforcing data integrity without introducing hierarchical authorization dependencies.\n\n**QAPs (Rules are not Filters):**\n\n*   **Public Collections:** The `/products` collection has a security posture of public read. Any `list` operations or queries on this collection (e.g., filtering by `brand` or `category` as per user request) are inherently secure because all documents are publicly accessible. Rules simply grant `read` to all, ensuring no implicit filtering is done by rules.\n*   **User-Specific Collections:** For all collections under `/users/{userId}/...`, `list` operations are secure by design. When a user queries `/users/{request.auth.uid}/orders`, Firestore rules ensure that `request.auth.uid` matches the `userId` path segment. This automatically restricts queries to only the current authenticated user's data, eliminating the need for complex rule-based filtering and ensuring that only authorized data is ever returned.\n\n**DBAC (No Custom Claims):**\n\n*   Global roles, such as administrators for product management, will be managed via dedicated collections. For example, an `/admin_roles/{adminUid}` collection would store documents where the document ID is the UID of an administrator. Security rules for collections like `/products` would then use an `exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid))` check to grant write access. This is an 'existence over content' check for global roles, adhering to the principle of avoiding custom claims and relying solely on database presence for role assignment. (Note: The `admin_roles` path is described here for context, but not explicitly included in the `firestorePaths` array below, as there is no corresponding entity schema provided in the input, and the primary focus is on the given entities.)"
+  }
+}
