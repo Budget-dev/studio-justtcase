@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 export const Logo = ({ className }: { className?: string }) => {
   const logoStyle = {
-    background: 'linear-gradient(to bottom, #E5C27A, #C9A45F, #9B7A3A)',
+    background: 'linear-gradient(to right, #E5C27A, #C9A45F, #9B7A3A)',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
     backgroundClip: 'text',
@@ -10,18 +10,18 @@ export const Logo = ({ className }: { className?: string }) => {
   };
 
   return (
-    <div className={cn("flex flex-col items-start leading-tight", className)}>
+    <div className={cn("flex items-baseline space-x-2", className)}>
       <span
-        className="font-headline font-bold text-3xl tracking-tighter" // tracking-tighter to bring J and C closer
+        className="font-headline font-bold text-3xl tracking-tighter"
         style={logoStyle}
       >
         JC
       </span>
       <span
-        className="font-body font-medium text-[10px] tracking-wide -mt-1"
+        className="font-headline font-semibold text-2xl"
         style={logoStyle}
       >
-        Justt Case
+        Justtcase
       </span>
     </div>
   );
