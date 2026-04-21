@@ -24,17 +24,7 @@ const HomePage = () => {
       {/* Hero Section */}
       <section className="bg-card">
         <div className="container mx-auto px-4 py-12 md:py-20">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="order-2 lg:order-1 relative">
-                <Image
-                src="https://picsum.photos/seed/hero-case/800/800"
-                alt="Phone case"
-                width={800}
-                height={800}
-                className="rounded-lg"
-                priority
-                />
-            </div>
+          <div className="grid lg:grid-cols-1 gap-12 items-center">
             <div className="order-1 lg:order-2">
                  <div className="grid md:grid-cols-5 gap-8">
                     <div className="md:col-span-3">
