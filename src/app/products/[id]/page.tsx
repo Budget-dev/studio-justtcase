@@ -4,7 +4,7 @@ import { useProducts } from '@/context/product-context';
 import { useCart } from '@/context/cart-context';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { ShoppingCart, Tag, Sparkles, Film, Check } from 'lucide-react';
 import ProductCard from '@/components/store/product-card';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,7 +14,8 @@ import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
+export default function ProductDetailPage() {
+  const params = useParams<{ id: string }>();
   const { getProductById, products } = useProducts();
   const { addToCart } = useCart();
   
