@@ -2,9 +2,10 @@
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore } from 'firebase/firestore';
+import { Firestore, doc } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
+import { setDocumentNonBlocking } from './non-blocking-updates';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -79,6 +80,25 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => { // Auth state determined
+        if (firebaseUser && firestore) {
+          const creationTime = new Date(firebaseUser.metadata.creationTime || 0).getTime();
+          const lastSignInTime = new Date(firebaseUser.metadata.lastSignInTime || 0).getTime();
+          
+          // If the account was just created (or first sign-in is very close to creation time), 
+          // create a user profile document in Firestore.
+          if (Math.abs(lastSignInTime - creationTime) < 5000) { // 5 second tolerance for new account
+            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+            const userData = {
+              id: firebaseUser.uid,
+              email: firebaseUser.email,
+              name: firebaseUser.displayName || '',
+              phone: firebaseUser.phoneNumber || '',
+              createdAt: firebaseUser.metadata.creationTime,
+              updatedAt: firebaseUser.metadata.creationTime,
+            };
+            setDocumentNonBlocking(userDocRef, userData, { merge: true });
+          }
+        }
         setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
       },
       (error) => { // Auth listener error
@@ -87,7 +107,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       }
     );
     return () => unsubscribe(); // Cleanup
-  }, [auth]); // Depends on the auth instance
+  }, [auth, firestore]); // Depends on the auth instance
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {

@@ -7,10 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase';
+import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn, initiateEmailSignUp } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -18,6 +19,15 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
+
+const signUpSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters."}),
+  email: z.string().email({ message: 'Please enter a valid email address.' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+});
+
+type SignUpFormValues = z.infer<typeof signUpSchema>;
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -34,9 +44,14 @@ export default function LoginPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
 
-    const form = useForm<LoginFormValues>({
+    const loginForm = useForm<LoginFormValues>({
         resolver: zodResolver(loginSchema),
         defaultValues: { email: '', password: '' },
+    });
+
+    const signUpForm = useForm<SignUpFormValues>({
+        resolver: zodResolver(signUpSchema),
+        defaultValues: { name: '', email: '', password: '' },
     });
     
     useEffect(() => {
@@ -45,9 +60,15 @@ export default function LoginPage() {
         }
     }, [user, isUserLoading, router]);
 
-    const onSubmit = (data: LoginFormValues) => {
+    const onLogin = (data: LoginFormValues) => {
         if (auth) {
             initiateEmailSignIn(auth, data.email, data.password);
+        }
+    };
+
+    const onSignUp = (data: SignUpFormValues) => {
+        if (auth) {
+            initiateEmailSignUp(auth, data.email, data.password, data.name);
         }
     };
 
@@ -65,21 +86,45 @@ export default function LoginPage() {
         <div className="container mx-auto px-4 py-12 flex items-center justify-center min-h-[70vh]">
             <Card className="w-full max-w-md">
                 <CardHeader className="text-center">
-                    <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
-                    <CardDescription>Sign in to continue to your account.</CardDescription>
+                    <CardTitle className="font-headline text-3xl">Welcome</CardTitle>
+                    <CardDescription>Sign in or create an account to continue.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                            <FormField control={form.control} name="email" render={({ field }) => (
-                                <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
-                            )}/>
-                            <FormField control={form.control} name="password" render={({ field }) => (
-                                <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
-                            )}/>
-                            <Button type="submit" className="w-full">Sign In</Button>
-                        </form>
-                    </Form>
+                    <Tabs defaultValue="signin" className="w-full">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="signin">Sign In</TabsTrigger>
+                            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="signin" className="pt-4">
+                            <Form {...loginForm}>
+                                <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                                    <FormField control={loginForm.control} name="email" render={({ field }) => (
+                                        <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )}/>
+                                    <FormField control={loginForm.control} name="password" render={({ field }) => (
+                                        <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )}/>
+                                    <Button type="submit" className="w-full">Sign In</Button>
+                                </form>
+                            </Form>
+                        </TabsContent>
+                        <TabsContent value="signup" className="pt-4">
+                             <Form {...signUpForm}>
+                                <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="space-y-4">
+                                    <FormField control={signUpForm.control} name="name" render={({ field }) => (
+                                        <FormItem><FormLabel>Name</FormLabel><FormControl><Input placeholder="Your Name" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )}/>
+                                    <FormField control={signUpForm.control} name="email" render={({ field }) => (
+                                        <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="your@email.com" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )}/>
+                                    <FormField control={signUpForm.control} name="password" render={({ field }) => (
+                                        <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>
+                                    )}/>
+                                    <Button type="submit" className="w-full">Sign Up</Button>
+                                </form>
+                            </Form>
+                        </TabsContent>
+                    </Tabs>
                     <div className="relative my-6">
                         <Separator />
                         <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-background px-2 text-sm text-muted-foreground">OR</span>
