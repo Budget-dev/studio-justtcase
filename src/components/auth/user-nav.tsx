@@ -19,6 +19,8 @@ import { useUser, useAuth } from '@/firebase';
 import Link from 'next/link';
 import { User } from 'lucide-react';
 
+const ADMIN_EMAIL = 'thejusttcase@gmail.com';
+
 export function UserNav() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
@@ -28,6 +30,8 @@ export function UserNav() {
       auth.signOut();
     }
   };
+
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   if (isUserLoading) {
     return (
@@ -74,11 +78,13 @@ export function UserNav() {
               Account
             </DropdownMenuItem>
           </Link>
-          <Link href="/admin">
-            <DropdownMenuItem>
-              Admin
-            </DropdownMenuItem>
-          </Link>
+          {isAdmin && (
+            <Link href="/justtcaseadmin">
+              <DropdownMenuItem>
+                Admin
+              </DropdownMenuItem>
+            </Link>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
