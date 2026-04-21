@@ -34,7 +34,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         </div>
         <div>
           <h1 className="font-headline text-4xl lg:text-5xl font-bold">{product.name}</h1>
-          <p className="mt-2 text-3xl font-bold text-accent">${product.price.toFixed(2)}</p>
+          <p className="mt-2 text-3xl font-bold text-accent">₹{product.price.toFixed(2)}</p>
           <p className="mt-4 text-lg text-muted-foreground">{product.description}</p>
           
           <div className="mt-6 space-y-4">

@@ -81,6 +81,7 @@ export default function AdminPage() {
                 <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
+                <TableHead>Rating</TableHead>
                 <TableHead className="hidden md:table-cell">Price</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
@@ -103,7 +104,8 @@ export default function AdminPage() {
                   <TableCell>
                     <Badge variant="outline">{product.category}</Badge>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
+                  <TableCell className="hidden md:table-cell">{product.ratingText}</TableCell>
+                  <TableCell className="hidden md:table-cell">₹{product.price.toFixed(2)}</TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

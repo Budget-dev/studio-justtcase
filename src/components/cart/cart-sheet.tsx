@@ -36,7 +36,7 @@ const CartSheet = () => {
                     <Link href={`/products/${item.product.id}`} className="font-semibold hover:text-accent">
                       {item.product.name}
                     </Link>
-                    <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                    <p className="text-sm text-muted-foreground">₹{item.product.price.toFixed(2)}</p>
                     <div className="flex items-center gap-2 mt-2">
                        <Input
                           type="number"
@@ -50,7 +50,7 @@ const CartSheet = () => {
                       </Button>
                     </div>
                   </div>
-                  <p className="font-semibold">${(item.product.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-semibold">₹{(item.product.price * item.quantity).toFixed(2)}</p>
                 </div>
               ))}
             </div>
@@ -60,7 +60,7 @@ const CartSheet = () => {
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
                     <span>Subtotal</span>
-                    <span>${cartTotal.toFixed(2)}</span>
+                    <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">Shipping and taxes calculated at checkout.</p>
                 <SheetClose asChild>

@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const checkoutSchema = z.object({
   email: z.string().email(),
@@ -106,18 +107,18 @@ export default function CheckoutPage() {
                           <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                         </div>
                     </div>
-                    <p className="font-medium">${(item.product.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">₹{(item.product.price * item.quantity).toFixed(2)}</p>
                   </div>
                 ))}
                 <div className="pt-4 border-t space-y-2">
-                    <div className="flex justify-between"><span>Subtotal</span><span>${cartTotal.toFixed(2)}</span></div>
-                    <div className="flex justify-between"><span>Shipping</span><span>$0.00</span></div>
-                    <div className="flex justify-between font-bold text-lg"><span>Total</span><span>${cartTotal.toFixed(2)}</span></div>
+                    <div className="flex justify-between"><span>Subtotal</span><span>₹{cartTotal.toFixed(2)}</span></div>
+                    <div className="flex justify-between"><span>Shipping</span><span>₹0.00</span></div>
+                    <div className="flex justify-between font-bold text-lg"><span>Total</span><span>₹{cartTotal.toFixed(2)}</span></div>
                 </div>
               </CardContent>
             </Card>
             <Button type="submit" size="lg" className="w-full mt-6 font-bold text-lg">
-                Pay ${cartTotal.toFixed(2)}
+                Pay ₹{cartTotal.toFixed(2)}
             </Button>
           </div>
         </form>

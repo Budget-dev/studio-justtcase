@@ -18,6 +18,7 @@ const productSchema = z.object({
   category: z.string().min(1, 'Category is required.'),
   imageUrl: z.string().url('Must be a valid URL.'),
   imageHint: z.string().optional(),
+  ratingText: z.string().min(1, 'Rating text is required.'),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
@@ -43,6 +44,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
             category: product.category,
             imageUrl: product.imageUrl,
             imageHint: product.imageHint || '',
+            ratingText: product.ratingText,
         });
     } else {
         form.reset({
@@ -52,6 +54,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
             category: '',
             imageUrl: `https://picsum.photos/seed/${Date.now()}/600/600`,
             imageHint: '',
+            ratingText: 'Rated 5 Stars',
         });
     }
   }, [product, open, form]);
@@ -60,7 +63,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
     if (product) {
       updateProduct({ ...product, ...data });
     } else {
-      addProduct(data);
+      addProduct(data as Omit<Product, 'id'>);
     }
     onOpenChange(false);
   };
@@ -90,6 +93,9 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
                     <FormItem><FormLabel>Category</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
              </div>
+              <FormField control={form.control} name="ratingText" render={({ field }) => (
+                <FormItem><FormLabel>Rating Text</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+             )}/>
              <FormField control={form.control} name="imageUrl" render={({ field }) => (
                 <FormItem><FormLabel>Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
              )}/>

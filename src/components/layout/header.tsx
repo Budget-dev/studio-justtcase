@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Package, Home, Bot, Shield, Menu } from 'lucide-react';
+import { Home, Package, Info, Mail, Menu, Search, User } from 'lucide-react';
 import CartIcon from '@/components/cart/cart-icon';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -9,27 +9,34 @@ import { Button } from '@/components/ui/button';
 const navLinks = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/products', label: 'Products', icon: Package },
-  { href: '/ai-recommender', label: 'AI Tool', icon: Bot },
-  { href: '/admin', label: 'Admin', icon: Shield },
+  { href: '/about', label: 'About', icon: Info },
+  { href: '/contact', label: 'Contact', icon: Mail },
 ];
 
 const Header = () => {
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-40 w-full border-b bg-background">
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Package className="h-6 w-6 text-accent" />
-          <span className="font-headline text-xl font-bold">JustCase</span>
+          <span className="font-bold text-lg tracking-wider">Justtcase</span>
         </Link>
         <nav className="hidden md:flex flex-1 items-center space-x-6 text-sm font-medium">
           {navLinks.map(link => (
-            <Link key={link.href} href={link.href} className="text-foreground/60 transition-colors hover:text-foreground/80">
+            <Link key={link.href} href={link.href} className="text-foreground/80 transition-colors hover:text-foreground">
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2">
+          <Button variant="ghost" size="icon">
+            <Search className="h-5 w-5" />
+            <span className="sr-only">Search</span>
+          </Button>
           <CartIcon />
+          <Button variant="ghost" size="icon">
+            <User className="h-5 w-5" />
+            <span className="sr-only">Account</span>
+          </Button>
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
@@ -41,8 +48,7 @@ const Header = () => {
               <SheetContent side="left">
                 <nav className="grid gap-6 text-lg font-medium mt-8">
                 <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-                    <Package className="h-6 w-6 text-accent" />
-                    <span className="font-headline">JustCase</span>
+                    <span className="font-bold tracking-wider">Justtcase</span>
                 </Link>
                   {navLinks.map(link => (
                     <Link key={link.href} href={link.href} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">

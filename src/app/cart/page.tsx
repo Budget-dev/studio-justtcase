@@ -27,7 +27,7 @@ export default function CartPage() {
                   <Link href={`/products/${item.product.id}`} className="font-semibold text-lg hover:text-accent">
                     {item.product.name}
                   </Link>
-                  <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                  <p className="text-sm text-muted-foreground">₹{item.product.price.toFixed(2)}</p>
                 </div>
                 <div className="flex items-center gap-4">
                   <Input
@@ -37,7 +37,7 @@ export default function CartPage() {
                     onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value, 10))}
                     className="h-9 w-20 text-center"
                   />
-                  <p className="font-semibold text-lg w-24 text-right">${(item.product.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-semibold text-lg w-24 text-right">₹{(item.product.price * item.quantity).toFixed(2)}</p>
                   <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
                     <Trash2 className="h-5 w-5 text-destructive" />
                   </Button>
@@ -53,7 +53,7 @@ export default function CartPage() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span>Subtotal ({cartCount} items)</span>
-                  <span>${cartTotal.toFixed(2)}</span>
+                  <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
@@ -62,7 +62,7 @@ export default function CartPage() {
                 <Separator />
                 <div className="flex justify-between font-bold text-xl">
                   <span>Total</span>
-                  <span>${cartTotal.toFixed(2)}</span>
+                  <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
               </CardContent>
               <CardFooter>
