@@ -26,8 +26,17 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password);
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+  signInWithEmailAndPassword(authInstance, email, password).catch(error => {
+    // Special handling for the admin user. If they don't exist, create them.
+    if (email === 'thejusttcase@gmail.com' && error.code === 'auth/user-not-found') {
+      createUserWithEmailAndPassword(authInstance, email, password).catch(signUpError => {
+        console.error("Admin account creation failed", signUpError);
+      });
+    } else {
+      console.error("Sign in failed", error);
+      // Here you could add a toast message to inform the user of the error.
+    }
+  });
 }
 
 export function initiateGoogleSignIn(authInstance: Auth): void {
