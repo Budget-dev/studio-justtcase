@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-case",
+      "description": "Stylish phone case in a vibrant setting",
+      "imageUrl": "https://picsum.photos/seed/101/1200/800",
+      "imageHint": "phone case"
+    },
+    {
+      "id": "product-1",
+      "description": "A minimalist clear phone case",
+      "imageUrl": "https://picsum.photos/seed/1/600/600",
+      "imageHint": "clear case"
+    },
+    {
+      "id": "product-2",
+      "description": "A rugged, protective phone case",
+      "imageUrl": "https://picsum.photos/seed/2/600/600",
+      "imageHint": "rugged case"
+    },
+    {
+      "id": "product-3",
+      "description": "A sophisticated leather phone pouch",
+      "imageUrl": "https://picsum.photos/seed/3/600/600",
+      "imageHint": "leather pouch"
+    },
+    {
+      "id": "product-4",
+      "description": "A fast wireless charging pad",
+      "imageUrl": "https://picsum.photos/seed/4/600/600",
+      "imageHint": "wireless charger"
+    },
+    {
+      "id": "product-5",
+      "description": "A privacy screen protector",
+      "imageUrl": "https://picsum.photos/seed/5/600/600",
+      "imageHint": "screen protector"
+    },
+    {
+      "id": "product-6",
+      "description": "A fashionable patterned phone case",
+      "imageUrl": "https://picsum.photos/seed/6/600/600",
+      "imageHint": "fashion case"
+    },
+    {
+      "id": "product-7",
+      "description": "A slim, grip-friendly phone case",
+      "imageUrl": "https://picsum.photos/seed/7/600/600",
+      "imageHint": "slim case"
+    },
+    {
+      "id": "product-8",
+      "description": "A portable power bank",
+      "imageUrl": "https://picsum.photos/seed/8/600/600",
+      "imageHint": "power bank"
+    },
+    {
+      "id": "ai-recommender-hero",
+      "description": "Abstract technological background for AI recommender",
+      "imageUrl": "https://picsum.photos/seed/102/1200/400",
+      "imageHint": "abstract technology"
+    }
+  ]
 }
