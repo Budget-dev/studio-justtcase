@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { UserNav } from '@/components/auth/user-nav';
 import { SearchBar } from '../search/search-bar';
+import { Logo } from '../logo';
 
 const navLinks = [
   { href: '/', label: 'Home', icon: Home },
@@ -22,7 +23,7 @@ const Header = () => {
         {/* Left: Logo */}
         <div className="flex-1 flex justify-start">
           <Link href="/" className="flex items-center space-x-2">
-            <span className="font-bold text-lg tracking-wider">Justtcase</span>
+            <Logo className="w-16 h-auto" />
           </Link>
         </div>
 
@@ -56,7 +57,7 @@ const Header = () => {
               <SheetContent side="left">
                 <nav className="grid gap-6 text-lg font-medium mt-8">
                   <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
-                    <span className="font-bold tracking-wider">Justtcase</span>
+                    <Logo className="w-16 h-auto" />
                   </Link>
                   {navLinks.map(link => (
                     <Link

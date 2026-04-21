@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Twitter, Instagram, Facebook } from "lucide-react";
 import { Button } from "../ui/button";
+import { Logo } from "../logo";
 
 const Footer = () => {
   const socialLinks = [
@@ -34,7 +35,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-8">
           <div className="md:col-span-2 lg:col-span-2">
              <Link href="/" className="flex items-center space-x-2">
-              <span className="font-bold text-lg tracking-wider">Justtcase</span>
+              <Logo className="w-20 h-auto" />
             </Link>
             <p className="mt-4 text-muted-foreground text-sm max-w-xs">Modern luxury minimal e-commerce.</p>
             <div className="flex items-center space-x-4 mt-4">
@@ -72,8 +73,8 @@ const Footer = () => {
         </div>
         <div className="mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-2xl">N</span>
-            <p>&copy; {new Date().getFullYear()} Justtcase Commerce. All rights reserved.</p>
+            <Logo className="w-20 h-auto" />
+            <p>&copy; {new Date().getFullYear()} Justt Case Commerce. All rights reserved.</p>
           </div>
         </div>
       </div>
