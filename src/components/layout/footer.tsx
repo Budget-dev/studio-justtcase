@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Twitter, Instagram, Facebook } from "lucide-react";
+import { Button } from "../ui/button";
 
 const Footer = () => {
   const socialLinks = [
@@ -18,8 +19,7 @@ const Footer = () => {
     { title: 'Company', links: [
         { name: 'About Us', href: '/about' }, 
         { name: 'Careers', href: '/careers' }, 
-        { name: 'Press', href: '/press' },
-        { name: 'Admin', href: '/justtcaseadmin'}] 
+        { name: 'Press', href: '/press' }] 
     },
     { title: 'Support', links: [
         { name: 'Contact', href: '/contact' }, 
@@ -58,6 +58,13 @@ const Footer = () => {
                         </Link>
                     </li>
                     ))}
+                    {section.title === 'Company' && (
+                        <li className="mt-3">
+                           <Button asChild variant="secondary" size="sm">
+                                <Link href="/justtcaseadmin">Admin</Link>
+                            </Button>
+                        </li>
+                    )}
                 </ul>
                 </div>
             ))}
