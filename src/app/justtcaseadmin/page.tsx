@@ -42,7 +42,8 @@ export default function JusttcaseAdminPage() {
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isUserLoading && (!user || user.email !== ADMIN_EMAIL)) {
+    // Only redirect if loading is complete and there is definitively no user.
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
@@ -70,7 +71,8 @@ export default function JusttcaseAdminPage() {
     setProductToDelete(null);
   };
 
-  if (isUserLoading || !user) {
+  // Show a skeleton loader while auth state is being determined.
+  if (isUserLoading) {
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="flex justify-center items-center h-[60vh]">
@@ -80,7 +82,9 @@ export default function JusttcaseAdminPage() {
     );
   }
 
-  if (user.email !== ADMIN_EMAIL) {
+  // After loading, if the user is not the admin, show Access Denied.
+  // This prevents the main admin UI from rendering for non-admins.
+  if (!user || user.email !== ADMIN_EMAIL) {
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="flex flex-col items-center justify-center h-[60vh] text-center">
@@ -92,7 +96,8 @@ export default function JusttcaseAdminPage() {
       </div>
     );
   }
-
+  
+  // Render the admin panel for the authorized admin user.
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="flex justify-between items-center mb-8">
