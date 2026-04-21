@@ -11,12 +11,13 @@ export const Logo = ({ className }: { className?: string }) => {
 
   return (
     <div className={cn("flex items-baseline space-x-2", className)}>
-      <span
-        className="font-headline font-bold text-3xl tracking-tighter"
+      <div
+        className="font-headline font-bold text-3xl tracking-tighter flex items-center"
         style={logoStyle}
       >
-        JC
-      </span>
+        <span className="relative" style={{ top: '-0.08em' }}>J</span>
+        <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
+      </div>
       <span
         className="font-headline font-semibold text-2xl"
         style={logoStyle}
