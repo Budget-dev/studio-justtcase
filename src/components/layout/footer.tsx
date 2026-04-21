@@ -18,7 +18,8 @@ const Footer = () => {
     { title: 'Company', links: [
         { name: 'About Us', href: '/about' }, 
         { name: 'Careers', href: '/careers' }, 
-        { name: 'Press', href: '/press' }] 
+        { name: 'Press', href: '/press' },
+        { name: 'Admin', href: '/justtcaseadmin'}] 
     },
     { title: 'Support', links: [
         { name: 'Contact', href: '/contact' }, 
