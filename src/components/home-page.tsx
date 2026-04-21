@@ -5,26 +5,58 @@ import { Button } from '@/components/ui/button';
 import { useProducts } from '@/context/product-context';
 import ProductCard from '@/components/store/product-card';
 import { ArrowRight } from 'lucide-react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel"
+import Autoplay from "embla-carousel-autoplay"
+import React from 'react';
 
 const HomePage = () => {
   const { products } = useProducts();
   
   const brands = [...new Set(products.map(p => p.category))].sort();
 
+  const banners = [
+    "https://res.cloudinary.com/di9vo2r12/image/upload/v1776773150/c336a1a4-9d28-400f-b32d-5bacefea6158_gixjy6.png",
+    "https://res.cloudinary.com/di9vo2r12/image/upload/q_auto/f_auto/v1776774472/ChatGPT_Image_Apr_21_2026_05_56_22_PM_dkavdu.png"
+  ];
+
+  const plugin = React.useRef(
+    Autoplay({ delay: 3000, stopOnInteraction: true })
+  );
+
   return (
     <div className="animate-in fade-in-50 duration-500">
       {/* Banner Section */}
       <section className="w-full pt-4">
-        <div className="container mx-auto">
-          <div className="relative aspect-[19/6] w-full md:rounded-lg overflow-hidden">
-            <Image
-              src="https://res.cloudinary.com/di9vo2r12/image/upload/v1776773150/c336a1a4-9d28-400f-b32d-5bacefea6158_gixjy6.png"
-              alt="Justtcase Banner"
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
+        <div className="container mx-auto px-0 md:px-4">
+          <Carousel
+            plugins={[plugin.current]}
+            className="w-full"
+            onMouseEnter={plugin.current.stop}
+            onMouseLeave={plugin.current.reset}
+            opts={{
+              loop: true,
+            }}
+          >
+            <CarouselContent>
+              {banners.map((src, index) => (
+                <CarouselItem key={index}>
+                  <div className="relative aspect-[19/6] w-full md:rounded-lg overflow-hidden">
+                    <Image
+                      src={src}
+                      alt={`Justtcase Banner ${index + 1}`}
+                      fill
+                      className="object-cover"
+                      priority={index === 0}
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
         </div>
       </section>
 
