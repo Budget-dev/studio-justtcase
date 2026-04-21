@@ -75,7 +75,6 @@ const HomePage = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {products
                 .filter(p => p.category === brand)
-                .slice(0, 4)
                 .map(product => (
                   <ProductCard key={product.id} product={product} />
                 ))}
