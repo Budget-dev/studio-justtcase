@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useProducts } from '@/context/product-context';
 import ProductCard from '@/components/store/product-card';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Shield, Headphones, HardDrive, Home as HomeIcon, TicketPercent } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 const HomePage = () => {
   const { products } = useProducts();
@@ -27,6 +28,14 @@ const HomePage = () => {
   const plugin = React.useRef(
     Autoplay({ delay: 3000, stopOnInteraction: true })
   );
+
+  const categoryNav = [
+      { name: 'For You', icon: HomeIcon, href: '/' },
+      { name: 'Protection', icon: Shield, href: '/products' },
+      { name: 'Sound', icon: Headphones, href: '/products' },
+      { name: 'Gadgets', icon: HardDrive, href: '/products' },
+      { name: 'Deals', icon: TicketPercent, href: '/products' },
+  ];
 
   return (
     <div className="animate-in fade-in-50 duration-500">
@@ -62,17 +71,32 @@ const HomePage = () => {
       </section>
 
       {/* Category Section */}
-      <section className="container mx-auto px-4 py-12 md:py-16">
-        <div className="flex justify-center gap-4">
-            <Button asChild variant="outline" size="lg">
-                <Link href="/products">Protection</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-                <Link href="/products">Sound</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-                <Link href="/products">Other Gadgets</Link>
-            </Button>
+      <section className="container mx-auto px-4 py-4 border-b">
+        <div className="flex justify-around items-start">
+            {categoryNav.map((item, index) => {
+                const isActive = index === 0; // 'For You' is active on home
+                return (
+                    <Link key={item.name} href={item.href} className="flex flex-col items-center justify-start gap-1 text-center group w-20 pt-2 pb-1">
+                        <div className={cn(
+                            "flex items-center justify-center h-12 w-12 rounded-lg transition-all mb-1",
+                            isActive ? "bg-accent/20" : ""
+                        )}>
+                            <item.icon className={cn(
+                                "h-6 w-6 transition-all",
+                                isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent"
+                            )} strokeWidth={2} />
+                        </div>
+                        <span className={cn(
+                            "text-xs font-semibold transition-all w-full",
+                            isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent"
+                        )}>{item.name}</span>
+                         <div className={cn(
+                             "h-1 w-6 rounded-full mt-2 transition-all",
+                             isActive ? "bg-accent" : "bg-transparent"
+                          )}></div>
+                    </Link>
+                );
+            })}
         </div>
       </section>
 
