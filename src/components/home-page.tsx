@@ -109,7 +109,7 @@ const HomePage = () => {
           isSticky ? 'fixed top-16 left-0 right-0 z-40 shadow-md' : 'relative'
       )}>
         <div className={cn(
-            "container mx-auto flex items-stretch transition-all duration-300",
+            "container mx-auto flex items-stretch transition-all duration-300 no-scrollbar",
             isSticky ? 'h-12 justify-start overflow-x-auto' : 'h-24 justify-around'
         )}>
             {categoryNav.map((item) => {
