@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useProducts } from '@/context/product-context';
 import ProductCard from '@/components/store/product-card';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Shield, Volume2, Cpu } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
 import React from 'react';
+import { Card } from '@/components/ui/card';
 
 const HomePage = () => {
   const { products } = useProducts();
@@ -58,6 +59,33 @@ const HomePage = () => {
               ))}
             </CarouselContent>
           </Carousel>
+        </div>
+      </section>
+
+      {/* Category Section */}
+      <section className="container mx-auto px-4 py-12 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            <Link href="/products" className="group">
+                <Card className="p-6 flex flex-col items-center justify-center text-center transition-all duration-300 hover:shadow-xl hover:-translate-y-2 border-2 border-transparent hover:border-primary">
+                    <Shield className="h-12 w-12 text-primary" />
+                    <h3 className="mt-4 font-headline text-2xl font-bold">Protection</h3>
+                    <p className="mt-1 text-muted-foreground text-sm">Cases, Guards & More</p>
+                </Card>
+            </Link>
+            <Link href="/products" className="group">
+                <Card className="p-6 flex flex-col items-center justify-center text-center transition-all duration-300 hover:shadow-xl hover:-translate-y-2 border-2 border-transparent hover:border-primary">
+                    <Volume2 className="h-12 w-12 text-primary" />
+                    <h3 className="mt-4 font-headline text-2xl font-bold">Sound</h3>
+                    <p className="mt-1 text-muted-foreground text-sm">Speakers, Earbuds & More</p>
+                </Card>
+            </Link>
+            <Link href="/products" className="group">
+                <Card className="p-6 flex flex-col items-center justify-center text-center transition-all duration-300 hover:shadow-xl hover:-translate-y-2 border-2 border-transparent hover:border-primary">
+                    <Cpu className="h-12 w-12 text-primary" />
+                    <h3 className="mt-4 font-headline text-2xl font-bold">Other Gadgets</h3>
+                    <p className="mt-1 text-muted-foreground text-sm">Chargers, Cables & More</p>
+                </Card>
+            </Link>
         </div>
       </section>
 

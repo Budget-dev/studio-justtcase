@@ -55,7 +55,7 @@ const Header = () => {
 
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground focus:outline-none">
-              <Shield className="h-4 w-4" /> Protection <ChevronDown className="h-4 w-4" />
+              Protection <ChevronDown className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               {protectionLinks.map(link => (
@@ -68,7 +68,7 @@ const Header = () => {
 
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground focus:outline-none">
-              <Volume2 className="h-4 w-4" /> Sound <ChevronDown className="h-4 w-4" />
+              Sound <ChevronDown className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               {soundLinks.map(link => (
@@ -80,7 +80,7 @@ const Header = () => {
           </DropdownMenu>
 
           <Link href="/products" className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground">
-            <Cpu className="h-4 w-4" /> Other gadgets
+            Other gadgets
           </Link>
 
           <Link href="/about" className="text-foreground/70 transition-colors hover:text-foreground">
