@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 
-export const Logo = ({ className }: { className?: string }) => {
+export const Logo = ({ className, forceShowName = false }: { className?: string; forceShowName?: boolean }) => {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -18,6 +18,12 @@ export const Logo = ({ className }: { className?: string }) => {
     color: 'transparent', // Fallback
   };
 
+  const nameClasses = cn(
+    "font-headline font-semibold text-2xl ml-2",
+    forceShowName ? "inline" : "hidden md:inline"
+  );
+
+
   // On the server, and on initial client render, we render a simple version
   // to avoid hydration mismatch from the complex gradient styles.
   if (!isMounted) {
@@ -28,7 +34,7 @@ export const Logo = ({ className }: { className?: string }) => {
              <span className="relative" style={{ top: '-0.08em' }}>J</span>
              <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
           </div>
-          <span className="font-headline font-semibold text-2xl ml-2 hidden md:inline">
+          <span className={nameClasses}>
             Justtcase
           </span>
        </div>
@@ -46,7 +52,7 @@ export const Logo = ({ className }: { className?: string }) => {
         <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
       </div>
       <span
-        className="font-headline font-semibold text-2xl ml-2 hidden md:inline"
+        className={nameClasses}
         style={logoStyle}
       >
         Justtcase

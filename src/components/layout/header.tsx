@@ -109,7 +109,7 @@ const Header = () => {
               <SheetContent side="left">
                 <nav className="grid gap-2 text-lg font-medium mt-8">
                   <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
-                    <Logo />
+                    <Logo forceShowName={true} />
                   </Link>
                   <SheetClose asChild>
                     <Link href="/" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
