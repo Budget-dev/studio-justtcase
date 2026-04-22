@@ -10,35 +10,31 @@ export const Logo = ({ className, forceShowName = false }: { className?: string;
     setIsMounted(true);
   }, []);
 
-  const logoStyle = {
-    background: 'linear-gradient(to right, #E5C27A, #C9A45F, #9B7A3A)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-    color: 'transparent',
-  };
-
   const nameClasses = cn(
     "font-headline font-semibold text-2xl ml-2",
     forceShowName ? "inline" : "hidden md:inline"
   );
   
-  // Conditionally apply the style only after the component has mounted on the client
-  // This ensures the logo is visible during server-rendering and initial client render.
-  const style = isMounted ? logoStyle : {};
+  // On the server, and on the initial client render, the text will have the 'text-accent' color.
+  // After hydration, the 'text-gradient' class will be applied, which overrides the color.
+  const logoClasses = cn(
+    'text-accent',
+    isMounted && 'text-gradient'
+  );
 
   return (
     <div className={cn("flex items-center", className)}>
       <div
-        className="font-headline font-bold text-3xl tracking-tighter flex items-center text-accent"
-        style={style}
+        className={cn(
+            "font-headline font-bold text-3xl tracking-tighter flex items-center",
+            logoClasses
+        )}
       >
         <span className="relative" style={{ top: '-0.08em' }}>J</span>
         <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
       </div>
       <span
-        className={cn(nameClasses, 'text-accent')}
-        style={style}
+        className={cn(nameClasses, logoClasses)}
       >
         Justtcase
       </span>
