@@ -78,13 +78,13 @@ const HomePage = () => {
                 return (
                     <Link key={item.name} href={item.href} className="flex flex-col items-center justify-start gap-1 text-center group w-20 pt-2 pb-1">
                         <div className={cn(
-                            "flex items-center justify-center h-12 w-12 rounded-lg transition-all mb-1",
+                            "flex items-center justify-center h-10 w-10 rounded-lg transition-all mb-1",
                             isActive ? "bg-accent/20" : ""
                         )}>
                             <item.icon className={cn(
-                                "h-6 w-6 transition-all",
+                                "h-5 w-5 transition-all",
                                 isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent"
-                            )} strokeWidth={2} />
+                            )} strokeWidth={1.5} />
                         </div>
                         <span className={cn(
                             "text-xs font-semibold transition-all w-full",

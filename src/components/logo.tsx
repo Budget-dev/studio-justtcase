@@ -30,14 +30,14 @@ export const Logo = ({ className, forceShowName = false }: { className?: string;
   return (
     <div className={cn("flex items-center", className)}>
       <div
-        className="font-headline font-bold text-3xl tracking-tighter flex items-center"
+        className="font-headline font-bold text-3xl tracking-tighter flex items-center text-accent"
         style={style}
       >
         <span className="relative" style={{ top: '-0.08em' }}>J</span>
         <span className="relative" style={{ top: '0.08em', marginLeft: '-0.25em' }}>C</span>
       </div>
       <span
-        className={nameClasses}
+        className={cn(nameClasses, 'text-accent')}
         style={style}
       >
         Justtcase
