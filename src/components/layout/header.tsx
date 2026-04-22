@@ -38,8 +38,8 @@ const soundLinks = [
 
 const Header = () => {
   return (
-    <header className="sticky top-4 z-50 w-full px-4">
-      <div className="mx-auto flex h-16 max-w-screen-xl items-center rounded-full bg-card px-4 shadow-lg border md:px-6">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto flex h-16 items-center px-4 sm:px-6 lg:px-8">
         {/* Left: Logo */}
         <div className="flex-1 flex justify-start">
           <Link href="/" className="flex items-center">
@@ -106,7 +106,7 @@ const Header = () => {
                   <span className="sr-only">Toggle Menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left">
+              <SheetContent side="left" className="w-full">
                 <nav className="grid gap-2 text-lg font-medium mt-8">
                   <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
                     <Logo forceShowName={true} />
