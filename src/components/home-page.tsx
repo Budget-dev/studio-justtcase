@@ -11,7 +11,7 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 const HomePage = () => {
@@ -36,6 +36,33 @@ const HomePage = () => {
       { name: 'Gadgets', icon: HardDrive, href: '/products' },
       { name: 'Deals', icon: TicketPercent, href: '/products' },
   ];
+
+  const [isSticky, setIsSticky] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('For You');
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // The main header has a height of 64px (h-16).
+    const rootMargin = '-64px 0px 0px 0px';
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSticky(!entry.isIntersecting);
+      },
+      { rootMargin, threshold: 1.0 }
+    );
+
+    const currentSentinel = sentinelRef.current;
+    if (currentSentinel) {
+      observer.observe(currentSentinel);
+    }
+
+    return () => {
+      if (currentSentinel) {
+        observer.unobserve(currentSentinel);
+      }
+    };
+  }, []);
+
 
   return (
     <div className="animate-in fade-in-50 duration-500">
@@ -70,29 +97,50 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Sentinel for IntersectionObserver. Sits right above the category section. */}
+      <div ref={sentinelRef} className="h-px -mt-px"></div>
+      
+      {/* Placeholder to prevent content jump */}
+      {isSticky && <div className="h-24" />}
+
       {/* Category Section */}
-      <section className="container mx-auto px-4 py-4 border-b">
-        <div className="flex justify-around items-start">
-            {categoryNav.map((item, index) => {
-                const isActive = index === 0; // 'For You' is active on home
+      <section id="category-nav" className={cn(
+          "bg-background border-b transition-shadow duration-300",
+          isSticky ? 'fixed top-16 left-0 right-0 z-40 shadow-md' : 'relative'
+      )}>
+        <div className={cn(
+            "container mx-auto flex items-stretch transition-all duration-300",
+            isSticky ? 'h-12 justify-start overflow-x-auto' : 'h-24 justify-around'
+        )}>
+            {categoryNav.map((item) => {
+                const isActive = activeCategory === item.name;
                 return (
-                    <Link key={item.name} href={item.href} className="flex flex-col items-center justify-start gap-1 text-center group w-20 pt-2 pb-1">
-                        <div className={cn(
-                            "flex items-center justify-center h-10 w-10 rounded-lg transition-all mb-1",
-                            isActive ? "bg-accent/20" : ""
+                    <Link 
+                        key={item.name} 
+                        href={item.href}
+                        onClick={() => setActiveCategory(item.name)}
+                        className={cn(
+                            'group relative flex items-center justify-center text-center transition-colors h-full shrink-0',
+                            isSticky ? 'px-5' : 'w-24 flex-col gap-1'
+                        )}
+                    >
+                       <div className={cn(
+                            "flex items-center justify-center rounded-lg transition-all",
+                            isSticky ? 'hidden' : 'h-10 w-10 mb-1'
                         )}>
                             <item.icon className={cn(
-                                "h-5 w-5 transition-all",
+                                "h-6 w-6 transition-all",
                                 isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent"
-                            )} strokeWidth={1.5} />
+                            )} strokeWidth={isActive ? 2 : 1.5} />
                         </div>
                         <span className={cn(
-                            "text-xs font-semibold transition-all w-full",
-                            isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent"
+                            "font-semibold transition-all",
+                            isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent",
+                            isSticky ? 'text-sm' : 'text-xs'
                         )}>{item.name}</span>
                          <div className={cn(
-                             "h-1 w-6 rounded-full mt-2 transition-all",
-                             isActive ? "bg-accent" : "bg-transparent"
+                             "absolute bottom-0 h-1 rounded-full bg-accent transition-all duration-300",
+                             isActive ? (isSticky ? "w-full" : "w-8") : "w-0"
                           )}></div>
                     </Link>
                 );
