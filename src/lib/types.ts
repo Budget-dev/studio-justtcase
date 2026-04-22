@@ -1,3 +1,5 @@
+import type { Timestamp } from "firebase/firestore";
+
 export type Specification = {
   name: string;
   value: string;
@@ -22,4 +24,36 @@ export type Product = {
 export type CartItem = {
   product: Product;
   quantity: number;
+};
+
+// Represents a user profile stored in Firestore
+export type FirestoreUser = {
+  id: string;
+  email: string;
+  name: string;
+  phone: string;
+  createdAt: Timestamp | string;
+  updatedAt: Timestamp | string;
+};
+
+// Represents a single item within an order
+export type OrderItem = {
+  id: string;
+  productId: string;
+  quantity: number;
+  priceAtPurchase: number;
+  productName: string; // Denormalized for easy display
+  productImageUrl: string; // Denormalized for easy display
+};
+
+// Represents a customer's order
+export type Order = {
+  id: string;
+  userId: string;
+  userEmail: string; // Denormalized for easy display in admin panel
+  orderDate: Timestamp;
+  totalAmount: number;
+  status: 'Pending' | 'Confirmed' | 'Shipped' | 'Delivered' | 'Cancelled' | 'Returned';
+  shippingAddress: string;
+  items?: OrderItem[]; // Can be stored as a subcollection
 };

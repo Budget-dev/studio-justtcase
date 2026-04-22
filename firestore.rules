@@ -15,8 +15,8 @@
  *    is intended for public read access.
  *
  * Key Security Decisions:
- * - User Enumeration is Disabled: Listing documents in the top-level `/users`
- *   collection is explicitly forbidden to protect user privacy.
+ * - User Enumeration is Disabled for non-admins: Listing documents in the top-level `/users`
+ *   collection is explicitly forbidden for regular users to protect privacy. Admins can list users.
  * - Admin-Managed Public Content: The `/products` collection is publicly readable by
  *   anyone, but write operations (create, update, delete) are restricted to
  *   administrators, whose UIDs are managed in a separate `/admin_roles` collection.
@@ -108,7 +108,7 @@ service cloud.firestore {
      * critical `userId` field is immutable.
      */
     function isUpdatingOwnedImmutableDoc(userId) {
-      return isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      return request.resource.data.userId == resource.data.userId;
     }
 
     // -------------------------------------------------------------------------
@@ -118,16 +118,16 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (create) An authenticated user can create their own profile document.
-     * @deny (get) A user trying to read another user's profile.
+     * @allow (get) A user can read their own profile, admins can read any.
+     * @deny (list) Regular users cannot list all users.
      * @principle Restricts access to a user's own data tree and prevents user enumeration.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // CRITICAL: Prevents listing all users.
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin(); // CRITICAL: Only admins can list users.
       allow create: if isCreatingOwnProfile(userId);
-      allow update: if isUpdatingOwnImmutableProfile(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isUpdatingOwnImmutableProfile(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
 
       // -----------------------------------------------------------------------
       // User Cart (/users/{userId}/cart)
@@ -144,7 +144,7 @@ service cloud.firestore {
         allow get: if isOwner(userId);
         allow list: if isOwner(userId);
         allow create: if isCreatingOwnedDoc(userId);
-        allow update: if isUpdatingOwnedImmutableDoc(userId);
+        allow update: if isOwner(userId) && isUpdatingOwnedImmutableDoc(userId);
         allow delete: if isExistingOwner(userId);
 
         /**
@@ -170,27 +170,25 @@ service cloud.firestore {
       /**
        * @description Controls access to a user's order history.
        * @path /users/{userId}/orders/{orderId}
-       * @allow (create) The owner can create a new order document in their own history.
+       * @allow (create) The owner can create a new order document in their own history. Admins can view/update any order.
        * @deny (delete) A user trying to delete their own past order. (Here, we allow it, but a real app might set to false).
-       * @principle Enforces document ownership and validates relational integrity via the 'userId' field.
+       * @principle Enforces document ownership for creation, but allows admin oversight.
        */
       match /orders/{orderId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isCreatingOwnedDoc(userId);
-        allow update: if isUpdatingOwnedImmutableDoc(userId);
-        allow delete: if isExistingOwner(userId);
+        allow update: if (isOwner(userId) && isUpdatingOwnedImmutableDoc(userId)) || isAdmin();
+        allow delete: if isExistingOwner(userId) || isAdmin();
 
         /**
          * @description Manages access to items within a confirmed order.
          * @path /users/{userId}/orders/{orderId}/items/{orderItemId}
-         * @allow (get, list) The owner of the order can read the items within it.
+         * @allow (get, list) The owner of the order and admins can read the items.
          * @deny (create, update, delete) No user, including the owner, can modify the items of a placed order.
-         * @principle Inherits ownership from the parent path and enforces immutability for placed orders.
+         * @principle Inherits ownership and admin access, and enforces immutability for placed orders.
          */
         match /items/{orderItemId} {
-          allow get: if isOwner(userId);
-          allow list: if isOwner(userId);
+          allow get, list: if isOwner(userId) || isAdmin();
           allow create: if false; // Order items are immutable once created.
           allow update: if false;
           allow delete: if false;
@@ -212,7 +210,7 @@ service cloud.firestore {
         allow get: if isOwner(userId);
         allow list: if isOwner(userId);
         allow create: if isCreatingOwnedDoc(userId);
-        allow update: if isUpdatingOwnedImmutableDoc(userId);
+        allow update: if isOwner(userId) && isUpdatingOwnedImmutableDoc(userId);
         allow delete: if isExistingOwner(userId);
       }
     }
@@ -235,5 +233,18 @@ service cloud.firestore {
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
     }
+    
+    // -------------------------------------------------------------------------
+    // Admin Roles (/admin_roles)
+    // -------------------------------------------------------------------------
+    
+    /**
+     * @description Manages admin role assignments.
+     * @path /admin_roles/{adminId}
+     * @allow (read, write) Only other admins can manage this collection.
+     */
+     match /admin_roles/{adminId} {
+        allow read, write: if isAdmin();
+     }
   }
 }

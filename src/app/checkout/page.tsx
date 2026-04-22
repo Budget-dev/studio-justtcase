@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/cart-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -12,6 +11,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useUser, useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const checkoutSchema = z.object({
   email: z.string().email(),
@@ -19,23 +21,82 @@ const checkoutSchema = z.object({
   address: z.string().min(5),
   city: z.string().min(2),
   zip: z.string().min(5),
-  card: z.string().length(16),
-  expiry: z.string().length(5),
-  cvc: z.string().length(3),
+  card: z.string().length(16, "Dummy card number must be 16 digits"),
+  expiry: z.string().length(5, "Expiry must be in MM/YY format"),
+  cvc: z.string().length(3, "CVC must be 3 digits"),
 });
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartItems, cartTotal, clearCart } = useCart();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
   const form = useForm<z.infer<typeof checkoutSchema>>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { email: "", name: "", address: "", city: "", zip: "", card: "", expiry: "", cvc: "" },
+    defaultValues: { 
+      email: user?.email || "", 
+      name: user?.displayName || "", 
+      address: "", 
+      city: "", 
+      zip: "", 
+      card: "", 
+      expiry: "", 
+      cvc: "" 
+    },
   });
 
-  const onSubmit = (data: z.infer<typeof checkoutSchema>) => {
-    console.log('Dummy checkout data:', data);
-    clearCart();
-    router.push('/checkout/success');
+  const onSubmit = async (data: z.infer<typeof checkoutSchema>) => {
+    if (!user || !firestore) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "You must be logged in to place an order.",
+        });
+        return;
+    }
+
+    try {
+        const orderData = {
+            userId: user.uid,
+            userEmail: user.email || 'N/A',
+            orderDate: serverTimestamp(),
+            totalAmount: cartTotal,
+            status: 'Pending' as const,
+            shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
+            paymentConfirmationDetails: `Card ending in ${data.card.slice(-4)}`
+        };
+
+        // Create the main order document
+        const orderRef = await addDoc(collection(firestore, 'users', user.uid, 'orders'), orderData);
+        
+        // Create a batch write for all the order items
+        const batch = writeBatch(firestore);
+        cartItems.forEach(item => {
+            const itemRef = doc(collection(firestore, 'users', user.uid, 'orders', orderRef.id, 'items'));
+            batch.set(itemRef, {
+                productId: item.product.id,
+                quantity: item.quantity,
+                priceAtPurchase: item.product.price,
+                productName: item.product.name,
+                productImageUrl: item.product.imageUrl,
+            });
+        });
+
+        // Commit the batch
+        await batch.commit();
+
+        clearCart();
+        router.push('/checkout/success');
+    } catch (error) {
+        console.error("Failed to create order:", error);
+        toast({
+            variant: "destructive",
+            title: "Order Failed",
+            description: "There was an issue placing your order. Please try again.",
+        });
+    }
   };
 
   if (cartItems.length === 0) {
@@ -117,8 +178,8 @@ export default function CheckoutPage() {
                 </div>
               </CardContent>
             </Card>
-            <Button type="submit" size="lg" className="w-full mt-6 font-bold text-lg">
-                Pay ₹{cartTotal.toFixed(2)}
+            <Button type="submit" size="lg" className="w-full mt-6 font-bold text-lg" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? 'Processing...' : `Pay ₹${cartTotal.toFixed(2)}`}
             </Button>
           </div>
         </form>
