@@ -1,26 +1,15 @@
 'use client';
 
 import { cn } from "@/lib/utils";
-import { useState, useEffect } from "react";
 
 export const Logo = ({ className, forceShowName = false }: { className?: string; forceShowName?: boolean }) => {
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
+  
   const nameClasses = cn(
     "font-headline font-semibold text-2xl ml-2",
     forceShowName ? "inline" : "hidden md:inline"
   );
   
-  // On the server, and on the initial client render, the text will have the 'text-accent' color.
-  // After hydration, the 'text-gradient' class will be applied, which overrides the color.
-  const logoClasses = cn(
-    'text-accent',
-    isMounted && 'text-gradient'
-  );
+  const logoClasses = "text-accent";
 
   return (
     <div className={cn("flex items-center", className)}>
