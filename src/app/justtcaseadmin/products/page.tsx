@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-export default function ProductsAdminPage() {
+export default function AllProductsAdminPage() {
   const { products, deleteProduct } = useProducts();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -61,8 +61,8 @@ export default function ProductsAdminPage() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="font-headline text-3xl font-bold">Products</h1>
-          <p className="text-muted-foreground">Manage your product catalog.</p>
+          <h1 className="font-headline text-3xl font-bold">All Products</h1>
+          <p className="text-muted-foreground">Manage your entire product catalog.</p>
         </div>
         <Button onClick={handleAdd}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add Product
@@ -80,7 +80,8 @@ export default function ProductsAdminPage() {
               <TableRow>
                 <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
                 <TableHead>Name</TableHead>
-                <TableHead>Category</TableHead>
+                <TableHead>Brand</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead className="hidden md:table-cell">Price</TableHead>
                 <TableHead>
                   <span className="sr-only">Actions</span>
@@ -103,6 +104,9 @@ export default function ProductsAdminPage() {
                   <TableCell>
                     <Badge variant="outline">{product.category}</Badge>
                   </TableCell>
+                   <TableCell>
+                    <Badge variant="secondary">{product.type}</Badge>
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">₹{product.price.toFixed(2)}</TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -124,7 +128,7 @@ export default function ProductsAdminPage() {
                 </TableRow>
               )) : (
                 <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
+                    <TableCell colSpan={6} className="h-24 text-center">
                         No products found. Add one to get started.
                     </TableCell>
                 </TableRow>

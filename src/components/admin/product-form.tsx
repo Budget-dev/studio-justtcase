@@ -17,7 +17,8 @@ const productSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
-  category: z.string().min(1, 'Category is required.'),
+  category: z.string().min(1, 'Category (Brand) is required.'),
+  type: z.string().optional(),
   imageUrl: z.string().url('Must be a valid URL.'),
   imageHint: z.string().optional(),
   ratingText: z.string().min(1, 'Rating text is required.'),
@@ -34,9 +35,10 @@ interface ProductFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   product?: Product;
+  prefilledType?: string;
 }
 
-const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
+const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductFormProps) => {
   const { addProduct, updateProduct } = useProducts();
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -45,6 +47,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
       description: '',
       price: 0,
       category: '',
+      type: '',
       imageUrl: '',
       imageHint: '',
       ratingText: 'Rated 5 Stars',
@@ -74,6 +77,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
               description: product.description,
               price: product.price,
               category: product.category,
+              type: product.type || '',
               imageUrl: product.imageUrl,
               imageHint: product.imageHint || '',
               ratingText: product.ratingText,
@@ -89,6 +93,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
               description: '',
               price: 0,
               category: '',
+              type: prefilledType || '',
               imageUrl: `https://picsum.photos/seed/${Date.now()}/600/600`,
               imageHint: '',
               ratingText: 'Rated 5 Stars',
@@ -100,7 +105,7 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
           });
       }
     }
-  }, [product, open, form]);
+  }, [product, open, form, prefilledType]);
 
   const onSubmit = (data: ProductFormValues) => {
     const productData = {
@@ -134,12 +139,19 @@ const ProductForm = ({ open, onOpenChange, product }: ProductFormProps) => {
              <FormField control={form.control} name="description" render={({ field }) => (
                 <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} rows={5} /></FormControl><FormMessage /></FormItem>
              )}/>
-             <div className="grid grid-cols-2 gap-4">
+             <div className="grid grid-cols-3 gap-4">
                 <FormField control={form.control} name="price" render={({ field }) => (
                     <FormItem><FormLabel>Price</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="category" render={({ field }) => (
-                    <FormItem><FormLabel>Category (Brand)</FormLabel><FormControl><Input placeholder="e.g. Apple, Samsung" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Brand</FormLabel><FormControl><Input placeholder="e.g. Apple, Samsung" {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="type" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type</FormLabel>
+                      <FormControl><Input placeholder="e.g. Cases, TWS" {...field} readOnly={!!prefilledType} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
                 )}/>
              </div>
              <div className="grid grid-cols-2 gap-4">

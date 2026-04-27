@@ -10,7 +10,8 @@ export type Product = {
   name: string;
   description: string;
   price: number;
-  category: string;
+  category: string; // Represents the brand, e.g., "Apple"
+  type?: string; // Represents the functional type, e.g., "Case" or "TWS"
   imageUrl: string;
   images?: string[];
   imageHint?: string;
