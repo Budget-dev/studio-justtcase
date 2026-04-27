@@ -34,9 +34,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
 
-  // On the login page, we don't need the admin layout shell or its auth checks.
-  // This prevents a redirect loop where the layout tries to redirect the login page to itself.
-  if (pathname === '/justtcaseadmin/login') {
+  // On the login or signup page, we don't need the admin layout shell or its auth checks.
+  if (pathname === '/justtcaseadmin/login' || pathname === '/justtcaseadmin/signup') {
     return <>{children}</>;
   }
 
@@ -49,7 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (isUserLoading) {
     return (
-      <div className="flex min-h-screen w-full">
+      <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
         <div className="hidden border-r bg-muted/40 md:block">
           <div className="flex h-full max-h-screen flex-col gap-2">
             <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
