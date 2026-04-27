@@ -9,9 +9,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { useProducts } from '@/context/product-context';
 import type { Product } from '@/lib/types';
-import { useEffect } from 'react';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2, PlusCircle, Trash2, Upload } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
+import { useFirebaseApp } from '@/firebase';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { v4 as uuidv4 } from 'uuid';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 const productSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -19,10 +24,10 @@ const productSchema = z.object({
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string().min(1, 'Category (Brand) is required.'),
   type: z.string().optional(),
-  imageUrl: z.string().url('Must be a valid URL.'),
+  imageUrl: z.any().refine(val => (typeof val === 'string' && val.length > 0) || val instanceof File, { message: 'Main image is required.' }),
   imageHint: z.string().optional(),
   ratingText: z.string().min(1, 'Rating text is required.'),
-  images: z.array(z.object({ url: z.string().url() })).optional(),
+  images: z.array(z.object({ url: z.any() })).optional(),
   videoUrl: z.string().url().optional().or(z.literal('')),
   specifications: z.array(z.object({ name: z.string().min(1), value: z.string().min(1) })).optional(),
   offer: z.string().optional(),
@@ -38,8 +43,60 @@ interface ProductFormProps {
   prefilledType?: string;
 }
 
+const ImageUploadField = ({ value, onChange }: { value: File | string | null, onChange: (file: File) => void }) => {
+    const [preview, setPreview] = useState<string | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (value instanceof File) {
+            const objectUrl = URL.createObjectURL(value);
+            setPreview(objectUrl);
+            return () => URL.revokeObjectURL(objectUrl);
+        } else if (typeof value === 'string') {
+            setPreview(value);
+        } else {
+            setPreview(null);
+        }
+    }, [value]);
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            onChange(file);
+        }
+    };
+
+    return (
+        <div>
+            <input type="file" accept="image/*" ref={inputRef} onChange={handleFileChange} className="hidden" />
+            <div 
+                className={cn(
+                    "w-full h-32 border-2 border-dashed rounded-md flex items-center justify-center text-muted-foreground cursor-pointer hover:border-primary hover:text-primary transition-colors",
+                    preview && 'p-2 border-solid'
+                )}
+                onClick={() => inputRef.current?.click()}
+            >
+                {preview ? (
+                    <div className="relative w-full h-full">
+                        <Image src={preview} alt="Preview" fill className="object-contain rounded-md" />
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center gap-2">
+                        <Upload className="h-6 w-6" />
+                        <span>Click to upload</span>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
 const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductFormProps) => {
   const { addProduct, updateProduct } = useProducts();
+  const [isUploading, setIsUploading] = useState(false);
+  const app = useFirebaseApp();
+  const storage = getStorage(app);
+
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
     defaultValues: {
@@ -48,7 +105,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
       price: 0,
       category: '',
       type: '',
-      imageUrl: '',
+      imageUrl: null,
       imageHint: '',
       ratingText: 'Rated 5 Stars',
       images: [],
@@ -94,7 +151,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               price: 0,
               category: '',
               type: prefilledType || '',
-              imageUrl: `https://picsum.photos/seed/${Date.now()}/600/600`,
+              imageUrl: null,
               imageHint: '',
               ratingText: 'Rated 5 Stars',
               images: [],
@@ -107,17 +164,49 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
     }
   }, [product, open, form, prefilledType]);
 
-  const onSubmit = (data: ProductFormValues) => {
-    const productData = {
-      ...data,
-      images: data.images?.map(img => img.url),
-    };
-    if (product) {
-      updateProduct({ ...product, ...productData, id: product.id });
-    } else {
-      addProduct(productData as Omit<Product, 'id'>);
+  const uploadFile = async (file: File) => {
+      const fileExtension = file.name.split('.').pop();
+      const fileName = `${uuidv4()}.${fileExtension}`;
+      const storageRef = ref(storage, `products/${fileName}`);
+      await uploadBytes(storageRef, file);
+      return getDownloadURL(storageRef);
+  };
+
+  const onSubmit = async (data: ProductFormValues) => {
+    setIsUploading(true);
+    try {
+        let mainImageUrl = data.imageUrl;
+        if (mainImageUrl instanceof File) {
+            mainImageUrl = await uploadFile(mainImageUrl);
+        }
+
+        const additionalImageUrls = await Promise.all(
+            (data.images || []).map(async (image) => {
+                if (image.url instanceof File) {
+                    return uploadFile(image.url);
+                }
+                return image.url;
+            })
+        );
+        
+        const productData = {
+          ...data,
+          imageUrl: mainImageUrl,
+          images: additionalImageUrls,
+        };
+
+        if (product) {
+          updateProduct({ ...product, ...productData, id: product.id });
+        } else {
+          addProduct(productData as Omit<Product, 'id'>);
+        }
+        onOpenChange(false);
+    } catch (error) {
+        console.error("Failed to upload images or save product", error);
+        // Here you would show a toast to the user
+    } finally {
+        setIsUploading(false);
     }
-    onOpenChange(false);
   };
   
   return (
@@ -162,26 +251,47 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
                   <FormItem><FormLabel>Image Hint</FormLabel><FormControl><Input placeholder="e.g. phone case" {...field} /></FormControl><FormMessage /></FormItem>
               )}/>
             </div>
-             <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                <FormItem><FormLabel>Main Image URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-             )}/>
+             <FormField
+                control={form.control}
+                name="imageUrl"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Main Image</FormLabel>
+                        <FormControl>
+                            <ImageUploadField 
+                                value={field.value} 
+                                onChange={(file) => field.onChange(file)} 
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
              
             <div>
               <FormLabel>Additional Images</FormLabel>
               <div className="space-y-2 mt-2">
                 {imageFields.map((field, index) => (
                   <div key={field.id} className="flex items-center gap-2">
-                    <FormField
-                      control={form.control}
-                      name={`images.${index}.url`}
-                      render={({ field }) => (
-                          <FormItem className="flex-grow"><FormControl><Input {...field} placeholder="https://example.com/image.jpg" /></FormControl><FormMessage /></FormItem>
-                      )}
-                    />
+                     <FormField
+                        control={form.control}
+                        name={`images.${index}.url`}
+                        render={({ field }) => (
+                            <FormItem className="flex-grow">
+                                <FormControl>
+                                    <ImageUploadField 
+                                        value={field.value} 
+                                        onChange={(file) => field.onChange(file)} 
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
                     <Button type="button" variant="destructive" size="icon" onClick={() => removeImage(index)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendImage({ url: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Image URL</Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => appendImage({ url: null })}><PlusCircle className="mr-2 h-4 w-4" /> Add Image</Button>
               </div>
             </div>
 
@@ -228,7 +338,10 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
             </ScrollArea>
             <DialogFooter className="mt-4 pt-4 border-t">
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button type="submit">{product ? 'Save Changes' : 'Create Product'}</Button>
+                <Button type="submit" disabled={isUploading}>
+                    {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isUploading ? 'Saving...' : (product ? 'Save Changes' : 'Create Product')}
+                </Button>
             </DialogFooter>
           </form>
         </Form>
