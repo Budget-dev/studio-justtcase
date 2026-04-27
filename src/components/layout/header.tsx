@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Home, Info, Mail, Menu, Shield, Volume2, Cpu, ChevronDown, TicketPercent, HardDrive, Headphones } from 'lucide-react';
 import CartIcon from '@/components/cart/cart-icon';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { UserNav } from '@/components/auth/user-nav';
 import { SearchBar } from '../search/search-bar';
@@ -105,10 +105,16 @@ const Header = () => {
                     </Button>
                   </SheetTrigger>
                   <SheetContent side="left" className="w-full">
+                    <SheetHeader>
+                      <SheetTitle>
+                        <SheetClose asChild>
+                          <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
+                            <Logo forceShowName={true} />
+                          </Link>
+                        </SheetClose>
+                      </SheetTitle>
+                    </SheetHeader>
                      <nav className="grid gap-2 text-lg font-medium mt-8">
-                        <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
-                           <Logo forceShowName={true} />
-                        </Link>
                         {stickyNavLinks.map(link => (
                            <SheetClose key={link.label} asChild>
                               <Link href={link.href} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
@@ -188,10 +194,16 @@ const Header = () => {
                     </Button>
                   </SheetTrigger>
                   <SheetContent side="left" className="w-full">
+                    <SheetHeader>
+                      <SheetTitle>
+                        <SheetClose asChild>
+                          <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
+                            <Logo forceShowName={true} />
+                          </Link>
+                        </SheetClose>
+                      </SheetTitle>
+                    </SheetHeader>
                     <nav className="grid gap-2 text-lg font-medium mt-8">
-                      <Link href="/" className="flex items-center gap-2 text-lg font-semibold mb-4">
-                        <Logo forceShowName={true} />
-                      </Link>
                       <SheetClose asChild>
                         <Link href="/" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
                           <Home className="h-5 w-5" /> Home
