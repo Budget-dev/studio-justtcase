@@ -1,14 +1,28 @@
 'use client';
 
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useAuth, useUser, initiateGoogleSignIn } from '@/firebase';
+import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Logo } from '@/components/logo';
 import { ShieldAlert } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 const ADMIN_EMAIL = 'thejusttcase@gmail.com';
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -25,16 +39,27 @@ export default function AdminLoginPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
 
+    const form = useForm<LoginFormValues>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+          email: ADMIN_EMAIL,
+          password: '',
+        },
+    });
+
     useEffect(() => {
-        // If a user is logged in...
         if (!isUserLoading && user) {
-            // ... and it's the admin, redirect to the dashboard.
             if (user.email === ADMIN_EMAIL) {
                 router.push('/justtcaseadmin');
             }
-            // If it's a non-admin user, they stay on this page, which will show an access denied message.
         }
     }, [user, isUserLoading, router]);
+
+    const handleEmailSignIn = (data: LoginFormValues) => {
+        if (auth) {
+            initiateEmailSignIn(auth, data.email, data.password);
+        }
+    };
 
     const handleGoogleSignIn = () => {
         if (auth) {
@@ -42,12 +67,10 @@ export default function AdminLoginPage() {
         }
     };
     
-    // While loading, or if the correct admin is logged in and redirecting, show loading.
     if (isUserLoading || (user && user.email === ADMIN_EMAIL)) {
         return <div className="h-screen flex items-center justify-center">Loading...</div>;
     }
 
-    // If a non-admin user is logged in, show them an access denied message.
     if(user && user.email !== ADMIN_EMAIL) {
         return (
              <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4">
@@ -67,17 +90,55 @@ export default function AdminLoginPage() {
         )
     }
 
-    // If no user is logged in, show the Google Sign-In button.
     return (
         <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4">
             <Card className="w-full max-w-sm">
                 <CardHeader className="text-center">
                     <Logo className="justify-center mb-2"/>
                     <CardTitle className="font-headline text-2xl">Admin Panel Login</CardTitle>
-                    <CardDescription>Sign in with your authorized Google account.</CardDescription>
+                    <CardDescription>Sign in to manage your store.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleGoogleSignIn} className="w-full" size="lg">
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleEmailSignIn)} className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="email"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Email</FormLabel>
+                                    <FormControl>
+                                    <Input {...field} readOnly disabled />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="password"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                    <Input type="password" {...field} placeholder="Enter your password" />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                                {form.formState.isSubmitting ? "Signing In..." : "Sign In with Password"}
+                            </Button>
+                        </form>
+                    </Form>
+
+                    <div className="relative my-6">
+                        <Separator />
+                        <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-background px-2 text-sm text-muted-foreground">OR</span>
+                    </div>
+                    
+                    <Button onClick={handleGoogleSignIn} className="w-full" variant="outline">
                         <GoogleIcon className="mr-2 h-5 w-5"/>
                         Sign in with Google
                     </Button>
