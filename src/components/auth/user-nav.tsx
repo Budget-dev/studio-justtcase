@@ -73,11 +73,13 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <Link href="/account">
-            <DropdownMenuItem>
-              Account
-            </DropdownMenuItem>
-          </Link>
+          {!isAdmin && (
+            <Link href="/account">
+              <DropdownMenuItem>
+                Account
+              </DropdownMenuItem>
+            </Link>
+          )}
           {isAdmin && (
             <Link href="/justtcaseadmin">
               <DropdownMenuItem>

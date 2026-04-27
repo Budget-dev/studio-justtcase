@@ -73,7 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (!isUserLoading && !user) {
-      router.push('/login');
+      router.push('/justtcaseadmin/login');
     }
   }, [user, isUserLoading, router]);
 
