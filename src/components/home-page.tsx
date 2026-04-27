@@ -13,12 +13,35 @@ import {
 import Autoplay from "embla-carousel-autoplay"
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import type { Product } from '@/lib/types';
+
+const ProductSection = ({ title, products, viewAllLink = "/products" }: { title: string, products: Product[], viewAllLink?: string }) => {
+    if (products.length === 0) return null;
+
+    return (
+        <section className="py-12 md:py-16">
+            <div className="container mx-auto px-4">
+                <div className="flex justify-between items-center mb-10">
+                    <h2 className="font-headline text-3xl md:text-4xl font-bold">{title}</h2>
+                    <Button asChild variant="outline" className="font-bold group">
+                        <Link href={viewAllLink}>
+                            View All <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </Button>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                    {products.map(product => (
+                        <ProductCard key={product.id} product={product} />
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+};
 
 const HomePage = () => {
   const { products } = useProducts();
   
-  const brands = [...new Set(products.map(p => p.category))].sort();
-
   const banners = [
     "https://res.cloudinary.com/di9vo2r12/image/upload/v1776773150/c336a1a4-9d28-400f-b32d-5bacefea6158_gixjy6.png",
     "https://res.cloudinary.com/di9vo2r12/image/upload/q_auto/f_auto/v1776774472/ChatGPT_Image_Apr_21_2026_05_56_22_PM_dkavdu.png",
@@ -62,6 +85,15 @@ const HomePage = () => {
       }
     };
   }, []);
+
+  const featuredProducts = products.slice(0, 4);
+
+  const protectionTypes = ['cases', 'tempered glasses', 'camera lens', 'straps', 'pop sockets'];
+  const soundTypes = ['tws', 'neckbands', 'mini speakers', 'speakers', 'sound bars'];
+
+  const protectionProducts = products.filter(p => p.type && protectionTypes.includes(p.type.toLowerCase())).slice(0, 4);
+  const soundProducts = products.filter(p => p.type && soundTypes.includes(p.type.toLowerCase())).slice(0, 4);
+  const gadgetProducts = products.filter(p => p.type && !protectionTypes.includes(p.type.toLowerCase()) && !soundTypes.includes(p.type.toLowerCase())).slice(0, 4);
 
 
   return (
@@ -147,29 +179,14 @@ const HomePage = () => {
             })}
         </div>
       </section>
+      
+      <main>
+          <ProductSection title="For You" products={featuredProducts} />
+          <ProductSection title="Top in Protection" products={protectionProducts} />
+          <ProductSection title="Latest in Sound" products={soundProducts} />
+          <ProductSection title="Essential Gadgets" products={gadgetProducts} />
+      </main>
 
-      {brands.map((brand) => (
-        <section key={brand} className="py-12 md:py-20">
-          <div className="container mx-auto px-4">
-            <div className="flex justify-between items-center mb-10">
-              <h2 className="text-3xl md:text-4xl font-bold">{brand} Cases</h2>
-              <Button asChild variant="outline" className="font-bold group">
-                <Link href="/products">
-                  View All <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {products
-                .filter(p => p.category === brand)
-                .slice(0, 2)
-                .map(product => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-            </div>
-          </div>
-        </section>
-      ))}
     </div>
   );
 };
