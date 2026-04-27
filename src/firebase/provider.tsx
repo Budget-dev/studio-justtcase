@@ -81,12 +81,18 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       auth,
       (firebaseUser) => { // Auth state determined
         if (firebaseUser && firestore) {
+          // If the admin logs in, ensure their admin role document exists.
+          if (firebaseUser.email === 'thejusttcase@gmail.com') {
+            const adminRoleDocRef = doc(firestore, 'admin_roles', firebaseUser.uid);
+            // Set an empty document. The existence of the document grants the role.
+            setDocumentNonBlocking(adminRoleDocRef, {}, { merge: false });
+          }
+          
           const creationTime = new Date(firebaseUser.metadata.creationTime || 0).getTime();
           const lastSignInTime = new Date(firebaseUser.metadata.lastSignInTime || 0).getTime();
           
-          // If the account was just created (or first sign-in is very close to creation time), 
-          // create a user profile document in Firestore.
-          if (Math.abs(lastSignInTime - creationTime) < 5000) { // 5 second tolerance for new account
+          // If it's a new user (and not the admin), create their user profile document.
+          if (Math.abs(lastSignInTime - creationTime) < 5000 && firebaseUser.email !== 'thejusttcase@gmail.com') {
             const userDocRef = doc(firestore, 'users', firebaseUser.uid);
             const userData = {
               id: firebaseUser.uid,
