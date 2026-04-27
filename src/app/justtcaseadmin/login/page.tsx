@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -123,6 +123,9 @@ export default function AdminLoginPage() {
                                     <FormControl>
                                     <Input type="password" {...field} placeholder="Enter your password" />
                                     </FormControl>
+                                    <FormDescription>
+                                        If this is your first time, this will set your password.
+                                    </FormDescription>
                                     <FormMessage />
                                 </FormItem>
                                 )}
