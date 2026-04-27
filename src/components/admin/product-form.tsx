@@ -219,8 +219,8 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <ScrollArea className="max-h-[65vh] p-1 pr-3">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col max-h-[70vh]">
+            <ScrollArea className="flex-grow p-1 pr-3">
               <div className="space-y-4">
                 <FormField control={form.control} name="name" render={({ field }) => (
                   <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
@@ -336,7 +336,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
 
               </div>
             </ScrollArea>
-            <DialogFooter className="pt-4 border-t">
+            <DialogFooter className="pt-4 border-t flex-shrink-0">
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
                 <Button type="submit" disabled={isUploading}>
                     {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
