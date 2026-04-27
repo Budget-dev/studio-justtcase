@@ -29,49 +29,19 @@ import { cn } from '@/lib/utils';
 
 const ADMIN_EMAIL = 'thejusttcase@gmail.com';
 
-const navLinks = [
-  { href: '/justtcaseadmin', label: 'Dashboard', icon: Home },
-  {
-    label: 'Products',
-    icon: Package,
-    subItems: [
-      { href: '/justtcaseadmin/products', label: 'All Products' },
-      {
-        label: 'Protection',
-        icon: Shield,
-        subItems: [
-          { href: '/justtcaseadmin/products/cases', label: 'Cases' },
-          { href: '/justtcaseadmin/products/tempered-glasses', label: 'Tempered glasses' },
-          { href: '/justtcaseadmin/products/camera-lens', label: 'Camera lens' },
-          { href: '/justtcaseadmin/products/straps', label: 'Straps' },
-          { href: '/justtcaseadmin/products/pop-sockets', label: 'Pop sockets' },
-        ]
-      },
-      {
-        label: 'Sound',
-        icon: Headphones,
-        subItems: [
-          { href: '/justtcaseadmin/products/tws', label: 'TWS' },
-          { href: '/justtcaseadmin/products/neckbands', label: 'Neckbands' },
-          { href: '/justtcaseadmin/products/mini-speakers', label: 'Mini speakers' },
-          { href: '/justtcaseadmin/products/speakers', label: 'Speakers' },
-          { href: '/justtcaseadmin/products/sound-bars', label: 'Sound bars' },
-        ]
-      },
-      { href: '/justtcaseadmin/products/gadgets', label: 'Other Gadgets', icon: HardDrive },
-    ],
-  },
-  { href: '/justtcaseadmin/orders', label: 'Orders', icon: ShoppingCart },
-  { href: '/justtcaseadmin/users', label: 'Customers', icon: Users },
-  { href: '/justtcaseadmin/rto', label: 'RTO', icon: ArrowLeftRight },
-];
-
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
 
+  // On the login page, we don't need the admin layout shell or its auth checks.
+  // This prevents a redirect loop where the layout tries to redirect the login page to itself.
+  if (pathname === '/justtcaseadmin/login') {
+    return <>{children}</>;
+  }
+
   useEffect(() => {
+    // Once user loading is complete, if there's no user, redirect to login.
     if (!isUserLoading && !user) {
       router.push('/justtcaseadmin/login');
     }
@@ -109,6 +79,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  // If auth is resolved but user is not the admin, show access denied.
   if (user && user.email !== ADMIN_EMAIL) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center bg-background">
@@ -122,6 +93,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  // If auth is resolved and the user is the admin, show the full layout.
   if (user && user.email === ADMIN_EMAIL) {
     return (
       <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -222,10 +194,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
     );
   }
-  
-  return (
-     <div className="flex justify-center items-center h-screen">
-        <Skeleton className="w-full max-w-4xl h-96" />
-      </div>
-  )
+
+  // If user is not loading and not an admin, we will be redirecting. Return null to avoid a content flash.
+  return null;
 }
