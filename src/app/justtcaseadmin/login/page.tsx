@@ -1,27 +1,14 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase';
+import { useAuth, useUser, initiateGoogleSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Logo } from '@/components/logo';
 import { ShieldAlert } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 
 const ADMIN_EMAIL = 'thejusttcase@gmail.com';
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
 
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -39,14 +26,6 @@ export default function AdminLoginPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
 
-    const form = useForm<LoginFormValues>({
-        resolver: zodResolver(loginSchema),
-        defaultValues: {
-          email: ADMIN_EMAIL,
-          password: '',
-        },
-    });
-
     useEffect(() => {
         if (!isUserLoading && user) {
             if (user.email === ADMIN_EMAIL) {
@@ -54,12 +33,6 @@ export default function AdminLoginPage() {
             }
         }
     }, [user, isUserLoading, router]);
-
-    const handleEmailSignIn = (data: LoginFormValues) => {
-        if (auth) {
-            initiateEmailSignIn(auth, data.email, data.password);
-        }
-    };
 
     const handleGoogleSignIn = () => {
         if (auth) {
@@ -99,48 +72,6 @@ export default function AdminLoginPage() {
                     <CardDescription>Sign in to manage your store.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(handleEmailSignIn)} className="space-y-4">
-                            <FormField
-                                control={form.control}
-                                name="email"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Email</FormLabel>
-                                    <FormControl>
-                                    <Input {...field} readOnly disabled />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="password"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Password</FormLabel>
-                                    <FormControl>
-                                    <Input type="password" {...field} placeholder="Enter your password" />
-                                    </FormControl>
-                                    <FormDescription>
-                                        If this is your first time, this will set your password.
-                                    </FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                                {form.formState.isSubmitting ? "Signing In..." : "Sign In with Password"}
-                            </Button>
-                        </form>
-                    </Form>
-
-                    <div className="relative my-6">
-                        <Separator />
-                        <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-background px-2 text-sm text-muted-foreground">OR</span>
-                    </div>
-                    
                     <Button onClick={handleGoogleSignIn} className="w-full" variant="outline">
                         <GoogleIcon className="mr-2 h-5 w-5"/>
                         Sign in with Google
