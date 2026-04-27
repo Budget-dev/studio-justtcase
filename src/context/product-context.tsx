@@ -1,15 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 import type { Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
-import {
-  addDocumentNonBlocking,
-  updateDocumentNonBlocking,
-  deleteDocumentNonBlocking,
-} from '@/firebase/non-blocking-updates';
+import { mockProducts } from '@/lib/mock-data'; // Using mock data
+import { v4 as uuidv4 } from 'uuid';
+
 
 interface ProductContextType {
   products: Product[];
@@ -23,50 +19,35 @@ const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export const ProductProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
-  const firestore = useFirestore();
-
-  const productsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'products');
-  }, [firestore]);
-
-  const { data: productsData } = useCollection<Product>(productsQuery);
-  const products = productsData || [];
+  const [products, setProducts] = useState<Product[]>(mockProducts);
 
   const addProduct = (productData: Omit<Product, 'id'>) => {
-    if (!productsQuery) return;
-    addDocumentNonBlocking(productsQuery, productData);
+    const newProduct = { ...productData, id: uuidv4() };
+    setProducts(prevProducts => [newProduct, ...prevProducts]);
     toast({
         title: 'Product Added',
         description: `${productData.name} has been successfully added.`,
-    })
+    });
   };
 
   const updateProduct = (updatedProduct: Product) => {
-    if (!firestore) return;
-    const { id, ...data } = updatedProduct;
-    if (!id) {
-        console.error("Update failed: product ID is missing.");
-        return;
-    }
-    const productRef = doc(firestore, 'products', id);
-    updateDocumentNonBlocking(productRef, data);
+    setProducts(prevProducts => 
+      prevProducts.map(p => p.id === updatedProduct.id ? updatedProduct : p)
+    );
     toast({
         title: 'Product Updated',
         description: `${updatedProduct.name} has been successfully updated.`,
-    })
+    });
   };
 
   const deleteProduct = (productId: string) => {
-    if (!firestore) return;
     const productName = products.find(p => p.id === productId)?.name || 'Product';
-    const productRef = doc(firestore, 'products', productId);
-    deleteDocumentNonBlocking(productRef);
+    setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
     toast({
         title: 'Product Deleted',
         description: `${productName} has been deleted.`,
         variant: 'destructive',
-    })
+    });
   };
   
   const getProductById = (productId: string) => {

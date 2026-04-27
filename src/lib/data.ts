@@ -1,5 +1,2 @@
-import type { Product } from './types';
-
-// The initial product data is now managed via the admin panel and fetched from Firestore.
-// This array is intentionally left empty.
-export const products: Product[] = [];
+// This file is no longer in use. Mock data is now managed in src/lib/mock-data.ts
+export {};
