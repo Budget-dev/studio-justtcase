@@ -219,124 +219,124 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <ScrollArea className="max-h-[70vh] p-1">
-            <div className="space-y-4 py-4 pr-4">
-             <FormField control={form.control} name="name" render={({ field }) => (
-                <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-             )}/>
-             <FormField control={form.control} name="description" render={({ field }) => (
-                <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} rows={5} /></FormControl><FormMessage /></FormItem>
-             )}/>
-             <div className="grid grid-cols-3 gap-4">
-                <FormField control={form.control} name="price" render={({ field }) => (
-                    <FormItem><FormLabel>Price</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <ScrollArea className="max-h-[65vh] p-1 pr-3">
+              <div className="space-y-4">
+                <FormField control={form.control} name="name" render={({ field }) => (
+                  <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
-                <FormField control={form.control} name="category" render={({ field }) => (
-                    <FormItem><FormLabel>Brand</FormLabel><FormControl><Input placeholder="e.g. Apple, Samsung" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormField control={form.control} name="description" render={({ field }) => (
+                  <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} rows={5} /></FormControl><FormMessage /></FormItem>
                 )}/>
-                <FormField control={form.control} name="type" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Type</FormLabel>
-                      <FormControl><Input placeholder="e.g. Cases, TWS" {...field} readOnly={!!prefilledType} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                )}/>
-             </div>
-             <div className="grid grid-cols-2 gap-4">
-              <FormField control={form.control} name="ratingText" render={({ field }) => (
-                <FormItem><FormLabel>Rating Text</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-              )}/>
-              <FormField control={form.control} name="imageHint" render={({ field }) => (
-                  <FormItem><FormLabel>Image Hint</FormLabel><FormControl><Input placeholder="e.g. phone case" {...field} /></FormControl><FormMessage /></FormItem>
-              )}/>
-            </div>
-             <FormField
-                control={form.control}
-                name="imageUrl"
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Main Image</FormLabel>
-                        <FormControl>
-                            <ImageUploadField 
-                                value={field.value} 
-                                onChange={(file) => field.onChange(file)} 
-                            />
-                        </FormControl>
+                <div className="grid grid-cols-3 gap-4">
+                  <FormField control={form.control} name="price" render={({ field }) => (
+                      <FormItem><FormLabel>Price</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+                  )}/>
+                  <FormField control={form.control} name="category" render={({ field }) => (
+                      <FormItem><FormLabel>Brand</FormLabel><FormControl><Input placeholder="e.g. Apple, Samsung" {...field} /></FormControl><FormMessage /></FormItem>
+                  )}/>
+                  <FormField control={form.control} name="type" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Type</FormLabel>
+                        <FormControl><Input placeholder="e.g. Cases, TWS" {...field} readOnly={!!prefilledType} /></FormControl>
                         <FormMessage />
-                    </FormItem>
-                )}
-            />
-             
-            <div>
-              <FormLabel>Additional Images</FormLabel>
-              <div className="space-y-2 mt-2">
-                {imageFields.map((field, index) => (
-                  <div key={field.id} className="flex items-center gap-2">
-                     <FormField
+                      </FormItem>
+                  )}/>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="ratingText" render={({ field }) => (
+                  <FormItem><FormLabel>Rating Text</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="imageHint" render={({ field }) => (
+                    <FormItem><FormLabel>Image Hint</FormLabel><FormControl><Input placeholder="e.g. phone case" {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+              <FormField
+                  control={form.control}
+                  name="imageUrl"
+                  render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Main Image</FormLabel>
+                          <FormControl>
+                              <ImageUploadField 
+                                  value={field.value} 
+                                  onChange={(file) => field.onChange(file)} 
+                              />
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              
+              <div>
+                <FormLabel>Additional Images</FormLabel>
+                <div className="space-y-2 mt-2">
+                  {imageFields.map((field, index) => (
+                    <div key={field.id} className="flex items-center gap-2">
+                      <FormField
+                          control={form.control}
+                          name={`images.${index}.url`}
+                          render={({ field }) => (
+                              <FormItem className="flex-grow">
+                                  <FormControl>
+                                      <ImageUploadField 
+                                          value={field.value} 
+                                          onChange={(file) => field.onChange(file)} 
+                                      />
+                                  </FormControl>
+                                  <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                      <Button type="button" variant="destructive" size="icon" onClick={() => removeImage(index)}><Trash2 className="h-4 w-4" /></Button>
+                    </div>
+                  ))}
+                  <Button type="button" variant="outline" size="sm" onClick={() => appendImage({ url: null })}><PlusCircle className="mr-2 h-4 w-4" /> Add Image</Button>
+                </div>
+              </div>
+
+              <FormField control={form.control} name="videoUrl" render={({ field }) => (
+                  <FormItem><FormLabel>Video URL (YouTube Embed)</FormLabel><FormControl><Input placeholder="https://www.youtube.com/embed/..." {...field} /></FormControl><FormMessage /></FormItem>
+              )}/>
+
+              <div>
+                <FormLabel>Specifications</FormLabel>
+                <div className="space-y-2 mt-2">
+                  {specFields.map((field, index) => (
+                    <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                      <FormField
                         control={form.control}
-                        name={`images.${index}.url`}
+                        name={`specifications.${index}.name`}
                         render={({ field }) => (
-                            <FormItem className="flex-grow">
-                                <FormControl>
-                                    <ImageUploadField 
-                                        value={field.value} 
-                                        onChange={(file) => field.onChange(file)} 
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
+                            <FormItem><FormControl><Input {...field} placeholder="Name (e.g. Material)" /></FormControl><FormMessage /></FormItem>
                         )}
-                        />
-                    <Button type="button" variant="destructive" size="icon" onClick={() => removeImage(index)}><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendImage({ url: null })}><PlusCircle className="mr-2 h-4 w-4" /> Add Image</Button>
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`specifications.${index}.value`}
+                        render={({ field }) => (
+                            <FormItem><FormControl><Input {...field} placeholder="Value (e.g. Polycarbonate)" /></FormControl><FormMessage /></FormItem>
+                        )}
+                      />
+                      <Button type="button" variant="destructive" size="icon" onClick={() => removeSpec(index)}><Trash2 className="h-4 w-4" /></Button>
+                    </div>
+                  ))}
+                  <Button type="button" variant="outline" size="sm" onClick={() => appendSpec({ name: '', value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Specification</Button>
+                </div>
               </div>
-            </div>
 
-             <FormField control={form.control} name="videoUrl" render={({ field }) => (
-                <FormItem><FormLabel>Video URL (YouTube Embed)</FormLabel><FormControl><Input placeholder="https://www.youtube.com/embed/..." {...field} /></FormControl><FormMessage /></FormItem>
-             )}/>
-
-            <div>
-              <FormLabel>Specifications</FormLabel>
-              <div className="space-y-2 mt-2">
-                {specFields.map((field, index) => (
-                  <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-                     <FormField
-                      control={form.control}
-                      name={`specifications.${index}.name`}
-                      render={({ field }) => (
-                          <FormItem><FormControl><Input {...field} placeholder="Name (e.g. Material)" /></FormControl><FormMessage /></FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`specifications.${index}.value`}
-                      render={({ field }) => (
-                          <FormItem><FormControl><Input {...field} placeholder="Value (e.g. Polycarbonate)" /></FormControl><FormMessage /></FormItem>
-                      )}
-                    />
-                    <Button type="button" variant="destructive" size="icon" onClick={() => removeSpec(index)}><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => appendSpec({ name: '', value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Specification</Button>
+              <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="offer" render={({ field }) => (
+                      <FormItem><FormLabel>Offer Text</FormLabel><FormControl><Input placeholder="e.g. 20% Off" {...field} /></FormControl><FormMessage /></FormItem>
+                  )}/>
+                  <FormField control={form.control} name="coupon" render={({ field }) => (
+                      <FormItem><FormLabel>Coupon Code</FormLabel><FormControl><Input placeholder="e.g. SAVE20" {...field} /></FormControl><FormMessage /></FormItem>
+                  )}/>
               </div>
-            </div>
 
-             <div className="grid grid-cols-2 gap-4">
-                <FormField control={form.control} name="offer" render={({ field }) => (
-                    <FormItem><FormLabel>Offer Text</FormLabel><FormControl><Input placeholder="e.g. 20% Off" {...field} /></FormControl><FormMessage /></FormItem>
-                )}/>
-                <FormField control={form.control} name="coupon" render={({ field }) => (
-                    <FormItem><FormLabel>Coupon Code</FormLabel><FormControl><Input placeholder="e.g. SAVE20" {...field} /></FormControl><FormMessage /></FormItem>
-                )}/>
-             </div>
-
-            </div>
+              </div>
             </ScrollArea>
-            <DialogFooter className="mt-4 pt-4 border-t">
+            <DialogFooter className="pt-4 border-t">
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
                 <Button type="submit" disabled={isUploading}>
                     {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
