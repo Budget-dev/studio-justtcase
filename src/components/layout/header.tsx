@@ -25,18 +25,21 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const protectionLinks = [
-    { href: '/products', label: 'Cases' },
-    { href: '/products', label: 'Tempered glasses' },
-    { href: '/products', label: 'Straps' },
-    { href: '/products', label: 'Pop sockets' },
+    { href: '/products/view/protection', label: 'All Protection' },
+    { href: '/products/view/cases', label: 'Cases' },
+    { href: '/products/view/tempered-glasses', label: 'Tempered Glasses' },
+    { href: '/products/view/camera-lens', label: 'Camera Lens'},
+    { href: '/products/view/straps', label: 'Straps' },
+    { href: '/products/view/pop-sockets', label: 'Pop Sockets' },
 ];
 
 const soundLinks = [
-    { href: '/products', label: 'TWS' },
-    { href: '/products', label: 'Neckbands' },
-    { href: '/products', label: 'Mini speakers' },
-    { href: '/products', label: 'Speakers' },
-    { href: '/products', label: 'Sound bars' },
+    { href: '/products/view/sound', label: 'All Sound' },
+    { href: '/products/view/tws', label: 'TWS' },
+    { href: '/products/view/neckbands', label: 'Neckbands' },
+    { href: '/products/view/mini-speakers', label: 'Mini Speakers' },
+    { href: '/products/view/speakers', label: 'Speakers' },
+    { href: '/products/view/sound-bars', label: 'Sound Bars' },
 ];
 
 const stickyNavLinks = [
@@ -168,7 +171,7 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Link href="/products" className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground">
+              <Link href="/products/view/gadgets" className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground">
                 Other gadgets
               </Link>
 
@@ -249,7 +252,7 @@ const Header = () => {
                       </Accordion>
                       
                       <SheetClose asChild>
-                        <Link href="/products" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
+                        <Link href="/products/view/gadgets" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
                           <Cpu className="h-5 w-5" /> Other gadgets
                         </Link>
                       </SheetClose>
