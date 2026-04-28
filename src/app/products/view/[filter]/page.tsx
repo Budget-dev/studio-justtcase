@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import ProductCard from '@/components/store/product-card';
 import { useProducts } from '@/context/product-context';
 import type { Product } from '@/lib/types';
-import { PackageOpen } from 'lucide-react';
+import { PackageOpen, Headphones, BatteryCharging, Puzzle } from 'lucide-react';
 
 const protectionTypes = ['cases', 'tempered glasses', 'camera lens', 'straps', 'pop sockets'];
 const soundTypes = ['tws', 'neckbands', 'mini speakers', 'speakers', 'sound bars'];
@@ -38,9 +38,9 @@ const BrandLogo = ({ brand }: { brand: string }) => {
         <path d="M22.49.03H1.53v23.94h20.96V.03zM12.01 21.9c-5.44 0-9.85-4.41-9.85-9.85s4.41-9.85 9.85-9.85c1.22 0 2.38.22 3.45.63V3.1h1.85v4.28a9.785 9.785 0 012.1 2.1h4.28v1.85h-4.28c.19 1.1.29 2.24.29 3.42h2.46v1.85h-2.46a9.792 9.792 0 01-1.6 3.45l2.01 2.01-1.3 1.3-2.01-2.01a9.77 9.77 0 01-2.98 1.6v2.46h-1.84V19.8a9.81 9.81 0 01-3.45-1.52v1.84zm0-1.85c4.42 0 8-3.58 8-8s-3.58-8-8-8-8 3.58-8 8 3.58 8 8 8zm-.92-11.85h1.84v5.85h-1.84z" fill="#F40000"/>
       </svg>
     ),
-    'JusttCase Audio': ( <span className="font-bold text-lg">JusttCase</span> ),
-    'Charging': ( <span className="font-bold text-lg">Charging</span> ),
-    'Accessories': ( <span className="font-bold text-lg">Accessories</span> )
+    'JusttCase Audio': ( <Headphones className="h-8 w-8 text-current" /> ),
+    'Charging': ( <BatteryCharging className="h-8 w-8 text-current" /> ),
+    'Accessories': ( <Puzzle className="h-8 w-8 text-current" /> )
   };
 
   return logos[brand] || <span>{brand}</span>;
