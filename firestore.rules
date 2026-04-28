@@ -241,12 +241,12 @@ service cloud.firestore {
     /**
      * @description Manages admin role assignments.
      * @path /admin_roles/{adminId}
-     * @allow (read) Only admins can read this collection.
-     * @allow (write) An admin can manage any role. A user with the admin email can create their own role.
+     * @allow (create) A user can create their own admin role IF their email matches the designated admin email. This is for one-time setup.
+     * @allow (read, update, delete) Only existing admins can read or modify roles.
      */
      match /admin_roles/{adminId} {
-        allow read: if isAdmin();
-        allow write: if isAdmin() || (isOwner(adminId) && request.auth.token.email == 'thejusttcase@gmail.com');
+        allow create: if isOwner(adminId) && request.auth.token.email == 'thejusttcase@gmail.com';
+        allow read, update, delete: if isAdmin();
      }
   }
 }
