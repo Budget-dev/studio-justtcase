@@ -11,27 +11,49 @@ const Footer = () => {
   ];
 
   const footerLinks = [
-    { title: 'Shop', links: [
-        { name: 'All Products', href: '/products' }, 
+    { 
+      title: 'Shop', 
+      links: [
+        { name: 'All Products', href: '/products' },
+        { name: 'Protection', href: '/products/view/protection' },
+        { name: 'Sound', href: '/products/view/sound' },
+        { name: 'Gadgets', href: '/products/view/gadgets' },
       ] 
     },
-    { title: 'Company', links: [
-        { name: 'About Us', href: '/about' }, 
-        { name: 'Careers', href: '/careers' }, 
-        { name: 'Press', href: '/press' }] 
-    },
-    { title: 'Support', links: [
+    { 
+      title: 'Support', 
+      links: [
         { name: 'Contact', href: '/contact' }, 
         { name: 'FAQ', href: '/faq' }, 
-        { name: 'Shipping & Returns', href: '/shipping-returns' }] 
+        { name: 'Track Order', href: '/track-order' }, 
+      ] 
+    },
+    {
+      title: 'Policies',
+      links: [
+        { name: 'Privacy Policy', href: '/privacy-policy' },
+        { name: 'Terms & Conditions', href: '/terms-conditions' },
+        { name: 'Shipping Policy', href: '/shipping-policy' },
+        { name: 'Refund & Return Policy', href: '/refund-return-policy' },
+        { name: 'Cancellation Policy', href: '/cancellation-policy' },
+        { name: 'Warranty / Guarantee', href: '/warranty' },
+      ]
+    },
+    { 
+      title: 'Company', 
+      links: [
+        { name: 'About Us', href: '/about' }, 
+        { name: 'Careers', href: '/careers' }, 
+        { name: 'Press', href: '/press' },
+      ]
     },
   ];
 
   return (
     <footer className="bg-card border-t">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-8">
-          <div className="md:col-span-2 lg:col-span-2">
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+          <div className="lg:col-span-1">
              <Link href="/" className="flex items-center space-x-2">
               <Logo />
             </Link>
@@ -45,7 +67,7 @@ const Footer = () => {
                 ))}
             </div>
           </div>
-          <div className="col-span-1 grid grid-cols-1 sm:grid-cols-3 gap-8 md:col-span-2 lg:col-span-3 lg:grid-cols-3">
+          <div className="col-span-1 grid grid-cols-2 sm:grid-cols-4 gap-8 md:col-span-1 lg:col-span-4">
             {footerLinks.map(section => (
                 <div key={section.title}>
                 <h3 className="font-semibold text-foreground">{section.title}</h3>
@@ -69,7 +91,7 @@ const Footer = () => {
             ))}
           </div>
         </div>
-        <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
+        <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Justtcase Commerce. All rights reserved.</p>
         </div>
       </div>
