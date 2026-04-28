@@ -14,6 +14,8 @@ import Link from 'next/link';
 import { useUser, useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { CreditCard, Truck } from 'lucide-react';
 
 const checkoutSchema = z.object({
   email: z.string().email(),
@@ -21,9 +23,9 @@ const checkoutSchema = z.object({
   address: z.string().min(5),
   city: z.string().min(2),
   zip: z.string().min(5),
-  card: z.string().length(16, "Dummy card number must be 16 digits"),
-  expiry: z.string().length(5, "Expiry must be in MM/YY format"),
-  cvc: z.string().length(3, "CVC must be 3 digits"),
+  paymentMethod: z.enum(['cod', 'upi'], {
+    required_error: "You need to select a payment method.",
+  }),
 });
 
 export default function CheckoutPage() {
@@ -40,10 +42,8 @@ export default function CheckoutPage() {
       name: user?.displayName || "", 
       address: "", 
       city: "", 
-      zip: "", 
-      card: "", 
-      expiry: "", 
-      cvc: "" 
+      zip: "",
+      paymentMethod: 'cod',
     },
   });
 
@@ -65,7 +65,7 @@ export default function CheckoutPage() {
             totalAmount: cartTotal,
             status: 'Pending' as const,
             shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
-            paymentConfirmationDetails: `Card ending in ${data.card.slice(-4)}`
+            paymentConfirmationDetails: data.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Pending UPI Payment'
         };
 
         // Create the main order document
@@ -113,45 +113,87 @@ export default function CheckoutPage() {
       <h1 className="font-headline text-4xl font-bold text-center">Checkout</h1>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10 grid lg:grid-cols-2 gap-12">
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-headline text-2xl">Shipping & Payment</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-4">
-                <FormField control={form.control} name="email" render={({ field }) => (
-                  <FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                )}/>
-                <FormField control={form.control} name="name" render={({ field }) => (
-                  <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                )}/>
-                <FormField control={form.control} name="address" render={({ field }) => (
-                  <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                )}/>
-                <div className="grid grid-cols-2 gap-4">
-                 <FormField control={form.control} name="city" render={({ field }) => (
-                    <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+          <div>
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-headline text-2xl">Shipping Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-4">
+                  <FormField control={form.control} name="email" render={({ field }) => (
+                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
-                 <FormField control={form.control} name="zip" render={({ field }) => (
-                    <FormItem><FormLabel>ZIP Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormField control={form.control} name="name" render={({ field }) => (
+                    <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
+                  <FormField control={form.control} name="address" render={({ field }) => (
+                    <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  )}/>
+                  <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="city" render={({ field }) => (
+                      <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                  <FormField control={form.control} name="zip" render={({ field }) => (
+                      <FormItem><FormLabel>ZIP Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-4 pt-4 border-t">
-                 <FormField control={form.control} name="card" render={({ field }) => (
-                    <FormItem><FormLabel>Card Number (dummy)</FormLabel><FormControl><Input placeholder="XXXX XXXX XXXX XXXX" {...field} /></FormControl><FormMessage /></FormItem>
-                  )}/>
-                <div className="grid grid-cols-2 gap-4">
-                 <FormField control={form.control} name="expiry" render={({ field }) => (
-                    <FormItem><FormLabel>Expiry (MM/YY)</FormLabel><FormControl><Input placeholder="MM/YY" {...field} /></FormControl><FormMessage /></FormItem>
-                  )}/>
-                 <FormField control={form.control} name="cvc" render={({ field }) => (
-                    <FormItem><FormLabel>CVC</FormLabel><FormControl><Input placeholder="XXX" {...field} /></FormControl><FormMessage /></FormItem>
-                  )}/>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            <Card className="mt-8">
+              <CardHeader>
+                <CardTitle className="font-headline text-2xl">Payment Method</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <FormField
+                  control={form.control}
+                  name="paymentMethod"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="space-y-4"
+                        >
+                          <FormItem>
+                            <Card className="p-4 has-[:checked]:border-primary">
+                              <FormControl>
+                                <RadioGroupItem value="cod" id="cod" className="peer sr-only"/>
+                              </FormControl>
+                              <FormLabel htmlFor="cod" className="flex items-center gap-4 cursor-pointer">
+                                <Truck className="h-6 w-6"/>
+                                <div className="grid gap-1.5">
+                                  <span className="font-semibold">Cash on Delivery (COD)</span>
+                                  <span className="text-sm text-muted-foreground">Pay with cash upon delivery.</span>
+                                </div>
+                              </FormLabel>
+                            </Card>
+                          </FormItem>
+                          <FormItem>
+                            <Card className="p-4 has-[:checked]:border-primary">
+                              <FormControl>
+                                <RadioGroupItem value="upi" id="upi" className="peer sr-only" />
+                              </FormControl>
+                              <FormLabel htmlFor="upi" className="flex items-center gap-4 cursor-pointer">
+                                <CreditCard className="h-6 w-6"/>
+                                <div className="grid gap-1.5">
+                                  <span className="font-semibold">UPI / PhonePe</span>
+                                  <span className="text-sm text-muted-foreground">Pay with any UPI app.</span>
+                                </div>
+                              </FormLabel>
+                            </Card>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage className="pt-2"/>
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+          </div>
           
           <div>
             <Card>
@@ -179,7 +221,7 @@ export default function CheckoutPage() {
               </CardContent>
             </Card>
             <Button type="submit" size="lg" className="w-full mt-6 font-bold text-lg" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Processing...' : `Pay ₹${cartTotal.toFixed(2)}`}
+                {form.formState.isSubmitting ? 'Placing Order...' : `Place Order (₹${cartTotal.toFixed(2)})`}
             </Button>
           </div>
         </form>
