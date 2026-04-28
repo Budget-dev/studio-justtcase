@@ -61,7 +61,7 @@ export default function AboutPage() {
           </div>
           <div className="aspect-square relative rounded-lg overflow-hidden shadow-lg">
             <Image
-              src="https://picsum.photos/seed/about-story/800/800"
+              src="https://justtca.sirv.com/ChatGPT%20Image%20Apr%2028%2C%202026%2C%2005_47_15%20PM.png"
               alt="Design process sketches"
               data-ai-hint="design sketch"
               fill
