@@ -30,7 +30,7 @@ export default function AboutPage() {
       {/* Hero Section */}
       <section className="relative h-[40vh] w-full text-primary-foreground">
         <Image
-          src="https://picsum.photos/seed/about-hero/1200/400"
+          src="https://justtca.sirv.com/ChatGPT%20Image%20Apr%2028%2C%202026%2C%2005_52_07%20PM.png"
           alt="Abstract design background"
           data-ai-hint="abstract design"
           fill
