@@ -112,6 +112,16 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // Collection Group Rules
+    // -------------------------------------------------------------------------
+    match /{path=**}/orders/{orderId} {
+      // Allows admins to perform collection group queries on all 'orders' collections.
+      // This is necessary for the main orders page in the admin panel.
+      allow list: if isAdmin();
+    }
+
+
+    // -------------------------------------------------------------------------
     // User Profiles (/users)
     // -------------------------------------------------------------------------
 
@@ -175,7 +185,8 @@ service cloud.firestore {
        * @principle Enforces document ownership for creation, but allows admin oversight.
        */
       match /orders/{orderId} {
-        allow get, list: if isOwner(userId) || isAdmin();
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId); // A user can list their own orders.
         allow create: if isCreatingOwnedDoc(userId);
         allow update: if (isOwner(userId) && isUpdatingOwnedImmutableDoc(userId)) || isAdmin();
         allow delete: if isExistingOwner(userId) || isAdmin();
