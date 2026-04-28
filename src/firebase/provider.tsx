@@ -81,13 +81,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       auth,
       (firebaseUser) => { // Auth state determined
         if (firebaseUser && firestore) {
-          // If the admin logs in, ensure their admin role document exists.
-          if (firebaseUser.email === 'thejusttcase@gmail.com') {
-            const adminRoleDocRef = doc(firestore, 'admin_roles', firebaseUser.uid);
-            // Set an empty document. The existence of the document grants the role.
-            setDocumentNonBlocking(adminRoleDocRef, {}, { merge: false });
-          }
-          
           const creationTime = new Date(firebaseUser.metadata.creationTime || 0).getTime();
           const lastSignInTime = new Date(firebaseUser.metadata.lastSignInTime || 0).getTime();
           

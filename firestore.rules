@@ -19,7 +19,7 @@
  *   collection is explicitly forbidden for regular users to protect privacy. Admins can list users.
  * - Admin-Managed Public Content: The `/products` collection is publicly readable by
  *   anyone, but write operations (create, update, delete) are restricted to
- *   administrators, whose UIDs are managed in a separate `/admin_roles` collection.
+ *   administrators, whose status is determined by their email address.
  * - Path-Based Authorization: Rules heavily rely on the document path for authorization
  *   checks, which is highly performant and avoids costly cross-document `get()` calls.
  * - Data Integrity: On creation, documents inside a user's tree (like Orders or Carts)
@@ -71,12 +71,11 @@ service cloud.firestore {
     }
 
     /**
-     * Checks if the requesting user is an administrator.
-     * Admin UIDs are stored as document IDs in the /admin_roles collection.
-     * This collection must be managed manually or through a trusted backend process.
+     * Checks if the requesting user is an administrator by verifying their email.
+     * This is a simple and direct way to manage a single admin role.
      */
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid));
+      return isSignedIn() && request.auth.token.email == 'thejusttcase@gmail.com';
     }
 
     /**
@@ -244,20 +243,5 @@ service cloud.firestore {
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
     }
-    
-    // -------------------------------------------------------------------------
-    // Admin Roles (/admin_roles)
-    // -------------------------------------------------------------------------
-    
-    /**
-     * @description Manages admin role assignments.
-     * @path /admin_roles/{adminId}
-     * @allow (create) A user can create their own admin role IF their email matches the designated admin email. This is for one-time setup.
-     * @allow (read, update, delete) Only existing admins can read or modify roles.
-     */
-     match /admin_roles/{adminId} {
-        allow create: if isOwner(adminId) && request.auth.token.email == 'thejusttcase@gmail.com';
-        allow read, update, delete: if isAdmin();
-     }
   }
 }
