@@ -14,7 +14,7 @@ export default function RefundReturnPolicyPage() {
           </CardHeader>
           <CardContent className="space-y-6 text-muted-foreground prose dark:prose-invert max-w-none">
             <p>Last updated: April 28, 2026</p>
-            <p>Your satisfaction is our priority. If you're not completely happy with your purchase, you can return it within <strong>30 days</strong> of the delivery date for a full refund or exchange.</p>
+            <p>Your satisfaction is our priority. If you're not completely happy with your purchase, you can return it within <strong>7 days</strong> of the delivery date for a full refund or exchange.</p>
             
             <h3 className="font-headline text-2xl font-bold text-foreground">Eligibility for Returns</h3>
             <p>To be eligible for a return, your item must be:</p>

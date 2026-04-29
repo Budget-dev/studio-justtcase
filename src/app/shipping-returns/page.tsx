@@ -34,7 +34,7 @@ export default function ShippingReturnsPage() {
                 </div>
             </CardHeader>
             <CardContent className="space-y-4 text-muted-foreground">
-                <p>Your satisfaction is our priority. If you're not completely happy with your purchase, you can return it within <strong>30 days</strong> of the delivery date for a full refund or exchange.</p>
+                <p>Your satisfaction is our priority. If you're not completely happy with your purchase, you can return it within <strong>7 days</strong> of the delivery date for a full refund or exchange.</p>
                 <p>To be eligible for a return, your item must be in the same condition that you received it, unused, and in its original packaging.</p>
                 <p>To initiate a return, please contact our support team at <a href="mailto:support@justcase.com" className="text-primary underline">support@justcase.com</a> with your order number.</p>
             </CardContent>

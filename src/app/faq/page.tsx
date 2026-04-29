@@ -9,7 +9,7 @@ export default function FaqPage() {
   const faqs = [
     {
       question: "What is your return policy?",
-      answer: "We offer a 30-day return policy for all our products. If you're not satisfied with your purchase, you can return it for a full refund or exchange within 30 days of receipt. The product must be in its original condition and packaging."
+      answer: "We offer a 7-day return policy for all our products. If you're not satisfied with your purchase, you can return it for a full refund or exchange within 7 days of receipt. The product must be in its original condition and packaging."
     },
     {
       question: "How long does shipping take?",
