@@ -43,9 +43,9 @@ const soundLinks = [
 ];
 
 const stickyNavLinks = [
-    { href: '/products', label: 'Protection', icon: Shield },
-    { href: '/products', label: 'Sound', icon: Headphones },
-    { href: '/products', label: 'Gadgets', icon: HardDrive },
+    { href: '/products/view/protection', label: 'Protection', icon: Shield },
+    { href: '/products/view/sound', label: 'Sound', icon: Headphones },
+    { href: '/products/view/gadgets', label: 'Gadgets', icon: HardDrive },
     { href: '/products', label: 'Deals', icon: TicketPercent },
 ];
 
