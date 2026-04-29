@@ -6,9 +6,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Product } from '@/lib/types';
 import { PackageOpen } from 'lucide-react';
 
-const protectionTypes = ['cases', 'tempered glasses', 'camera lens', 'straps', 'pop sockets'];
-const soundTypes = ['tws', 'neckbands', 'mini speakers', 'speakers', 'sound bars'];
-
 const ProductGrid = ({ products }: { products: Product[] }) => {
     if (products.length === 0) {
         return (
@@ -31,13 +28,31 @@ const ProductGrid = ({ products }: { products: Product[] }) => {
     );
 };
 
+const productTabs = [
+  { value: 'all', label: 'All' },
+  { value: 'cases', label: 'Cases' },
+  { value: 'tempered-glasses', label: 'Tempered Glass' },
+  { value: 'tws', label: 'TWS' },
+  { value: 'speakers', label: 'Speakers' },
+  { value: 'gadgets', label: 'Gadgets' },
+];
+
 export default function ProductsPage() {
   const { products } = useProducts();
 
-  const allProducts = products;
-  const protectionProducts = products.filter(p => p.type && protectionTypes.includes(p.type.toLowerCase()));
-  const soundProducts = products.filter(p => p.type && soundTypes.includes(p.type.toLowerCase()));
-  const gadgetProducts = products.filter(p => p.type && !protectionTypes.includes(p.type.toLowerCase()) && !soundTypes.includes(p.type.toLowerCase()));
+  const getProductsForTab = (tabValue: string): Product[] => {
+    const protectionTypes = ['cases', 'tempered glasses', 'camera lens', 'straps', 'pop sockets'];
+    const soundTypes = ['tws', 'neckbands', 'mini speakers', 'speakers', 'sound bars'];
+    const lowerCaseValue = tabValue.toLowerCase().replace(/-/g, ' ');
+
+    if (lowerCaseValue === 'all') {
+      return products;
+    }
+    if (lowerCaseValue === 'gadgets') {
+      return products.filter(p => p.type && !protectionTypes.includes(p.type.toLowerCase()) && !soundTypes.includes(p.type.toLowerCase()));
+    }
+    return products.filter(p => p.type?.toLowerCase() === lowerCaseValue);
+  };
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -47,33 +62,19 @@ export default function ProductsPage() {
       </div>
       
       <Tabs defaultValue="all" className="mt-10">
-          <TabsList className="grid w-full grid-cols-4 mx-auto max-w-lg">
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="protection">Protection</TabsTrigger>
-              <TabsTrigger value="sound">Sound</TabsTrigger>
-              <TabsTrigger value="gadgets">Gadgets</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 mx-auto max-w-2xl">
+              {productTabs.map(tab => (
+                 <TabsTrigger key={tab.value} value={tab.value}>{tab.label}</TabsTrigger>
+              ))}
           </TabsList>
           
-          <TabsContent value="all">
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                  <ProductGrid products={allProducts} />
-              </div>
-          </TabsContent>
-          <TabsContent value="protection">
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                  <ProductGrid products={protectionProducts} />
-              </div>
-          </TabsContent>
-          <TabsContent value="sound">
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                  <ProductGrid products={soundProducts} />
-              </div>
-          </TabsContent>
-          <TabsContent value="gadgets">
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                  <ProductGrid products={gadgetProducts} />
-              </div>
-          </TabsContent>
+          {productTabs.map(tab => (
+            <TabsContent key={tab.value} value={tab.value}>
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    <ProductGrid products={getProductsForTab(tab.value)} />
+                </div>
+            </TabsContent>
+          ))}
       </Tabs>
     </div>
   );
