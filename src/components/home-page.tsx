@@ -54,9 +54,9 @@ const HomePage = () => {
 
   const categoryNav = [
       { name: 'For You', icon: HomeIcon, href: '/' },
-      { name: 'Protection', icon: Shield, href: '/products' },
-      { name: 'Sound', icon: Headphones, href: '/products' },
-      { name: 'Gadgets', icon: HardDrive, href: '/products' },
+      { name: 'Protection', icon: Shield, href: '/products/view/protection' },
+      { name: 'Sound', icon: Headphones, href: '/products/view/sound' },
+      { name: 'Gadgets', icon: HardDrive, href: '/products/view/gadgets' },
       { name: 'Deals', icon: TicketPercent, href: '/products' },
   ];
 
@@ -182,9 +182,9 @@ const HomePage = () => {
       
       <main>
           <ProductSection title="For You" products={featuredProducts} />
-          <ProductSection title="Top in Protection" products={protectionProducts} />
-          <ProductSection title="Latest in Sound" products={soundProducts} />
-          <ProductSection title="Essential Gadgets" products={gadgetProducts} />
+          <ProductSection title="Top in Protection" products={protectionProducts} viewAllLink="/products/view/protection" />
+          <ProductSection title="Latest in Sound" products={soundProducts} viewAllLink="/products/view/sound" />
+          <ProductSection title="Essential Gadgets" products={gadgetProducts} viewAllLink="/products/view/gadgets" />
       </main>
 
     </div>
