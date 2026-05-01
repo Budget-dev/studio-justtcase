@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Home, Info, Mail, Menu, Shield, Volume2, Cpu, ChevronDown, TicketPercent, HardDrive, Headphones } from 'lucide-react';
+import { Home, Info, Mail, Menu, Shield, Volume2, Cpu, ChevronDown, TicketPercent, HardDrive, Headphones, User as UserIcon } from 'lucide-react';
 import CartIcon from '@/components/cart/cart-icon';
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,8 @@ import {
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/firebase';
+import { Separator } from '@/components/ui/separator';
 
 const protectionLinks = [
     { href: '/products/view/protection', label: 'All Protection' },
@@ -54,6 +56,7 @@ const Header = () => {
   const [isSticky, setIsSticky] = useState(false);
   const pathname = usePathname();
   const isHomePage = pathname === '/';
+  const { user } = useUser();
 
   useEffect(() => {
     if (!isHomePage) {
@@ -118,6 +121,20 @@ const Header = () => {
                       </SheetTitle>
                     </SheetHeader>
                      <nav className="grid gap-2 text-lg font-medium mt-8">
+                        {user ? (
+                           <SheetClose asChild>
+                              <Link href="/account" className="flex items-center gap-4 px-2.5 text-foreground font-bold mb-4">
+                                 <UserIcon className="h-5 w-5" /> Account
+                              </Link>
+                           </SheetClose>
+                        ) : (
+                           <SheetClose asChild>
+                              <Link href="/login" className="flex items-center gap-4 px-2.5 text-accent font-bold mb-4">
+                                 <UserIcon className="h-5 w-5" /> Login / Sign Up
+                              </Link>
+                           </SheetClose>
+                        )}
+                        <Separator className="mb-4" />
                         {stickyNavLinks.map(link => (
                            <SheetClose key={link.label} asChild>
                               <Link href={link.href} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
@@ -207,6 +224,21 @@ const Header = () => {
                       </SheetTitle>
                     </SheetHeader>
                     <nav className="grid gap-2 text-lg font-medium mt-8">
+                      {user ? (
+                         <SheetClose asChild>
+                            <Link href="/account" className="flex items-center gap-4 px-2.5 text-foreground font-bold mb-2">
+                               <UserIcon className="h-5 w-5" /> Account
+                            </Link>
+                         </SheetClose>
+                      ) : (
+                         <SheetClose asChild>
+                            <Link href="/login" className="flex items-center gap-4 px-2.5 text-accent font-bold mb-2">
+                               <UserIcon className="h-5 w-5" /> Login / Sign Up
+                            </Link>
+                         </SheetClose>
+                      )}
+                      <Separator className="mb-4" />
+
                       <SheetClose asChild>
                         <Link href="/" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
                           <Home className="h-5 w-5" /> Home
