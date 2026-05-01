@@ -57,4 +57,17 @@ export type Order = {
   status: 'Pending' | 'Confirmed' | 'Shipped' | 'Delivered' | 'Cancelled' | 'Returned';
   shippingAddress: string;
   items?: OrderItem[]; // Can be stored as a subcollection
+  appliedCoupon?: string;
+  discountAmount?: number;
+};
+
+// Represents a universal coupon code
+export type Coupon = {
+  id: string;
+  code: string;
+  discountType: 'percentage' | 'fixed';
+  discountValue: number;
+  isActive: boolean;
+  description?: string;
+  createdAt?: Timestamp;
 };

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -13,13 +12,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, writeBatch, query, where, getDocs, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CreditCard, Truck, Loader2 } from 'lucide-react';
+import { CreditCard, Truck, Loader2, TicketPercent } from 'lucide-react';
 import { createRazorpayOrder } from './razorpay-action';
 import Script from 'next/script';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import type { Coupon } from '@/lib/types';
 
 const checkoutSchema = z.object({
   email: z.string().email(),
@@ -41,6 +41,19 @@ export default function CheckoutPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
+
+  const discountAmount = useMemo(() => {
+    if (!appliedCoupon) return 0;
+    if (appliedCoupon.discountType === 'percentage') {
+      return (cartTotal * appliedCoupon.discountValue) / 100;
+    }
+    return appliedCoupon.discountValue;
+  }, [cartTotal, appliedCoupon]);
+
+  const finalTotal = Math.max(0, cartTotal - discountAmount);
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -54,6 +67,33 @@ export default function CheckoutPage() {
     },
   });
 
+  const handleApplyCoupon = async () => {
+    if (!firestore || !couponCode) return;
+    setIsVerifyingCoupon(true);
+    try {
+      const q = query(
+        collection(firestore, 'coupons'), 
+        where('code', '==', couponCode.toUpperCase()), 
+        where('isActive', '==', true),
+        limit(1)
+      );
+      const querySnapshot = await getDocs(q);
+      
+      if (!querySnapshot.empty) {
+        const couponData = querySnapshot.docs[0].data() as Coupon;
+        setAppliedCoupon(couponData);
+        toast({ title: 'Coupon Applied!', description: `You saved ₹${discountAmount.toFixed(2)}` });
+      } else {
+        toast({ variant: 'destructive', title: 'Invalid Coupon', description: 'The coupon code is incorrect or expired.' });
+        setAppliedCoupon(null);
+      }
+    } catch (error) {
+      console.error("Coupon error:", error);
+    } finally {
+      setIsVerifyingCoupon(false);
+    }
+  };
+
   const saveOrderToFirestore = async (data: CheckoutFormValues, paymentRef: string) => {
     if (!user || !firestore) return;
 
@@ -61,7 +101,9 @@ export default function CheckoutPage() {
         userId: user.uid,
         userEmail: user.email || 'N/A',
         orderDate: serverTimestamp(),
-        totalAmount: cartTotal,
+        totalAmount: finalTotal,
+        discountAmount: discountAmount,
+        appliedCoupon: appliedCoupon?.code || null,
         status: 'Pending' as const,
         shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
         paymentConfirmationDetails: paymentRef
@@ -103,7 +145,7 @@ export default function CheckoutPage() {
     try {
         if (data.paymentMethod === 'upi') {
             // Trigger Razorpay Payment
-            const orderResponse = await createRazorpayOrder(cartTotal);
+            const orderResponse = await createRazorpayOrder(finalTotal);
             
             const options = {
                 key: orderResponse.key,
@@ -263,10 +305,51 @@ export default function CheckoutPage() {
                       <p className="font-medium">₹{(item.product.price * item.quantity).toFixed(2)}</p>
                     </div>
                   ))}
+                  
                   <div className="pt-4 border-t space-y-2">
                       <div className="flex justify-between"><span>Subtotal</span><span>₹{cartTotal.toFixed(2)}</span></div>
+                      
+                      <div className="py-2">
+                        <div className="flex gap-2">
+                          <Input 
+                            placeholder="Coupon Code" 
+                            value={couponCode} 
+                            onChange={(e) => setCouponCode(e.target.value)} 
+                            className="h-9 uppercase"
+                            disabled={isVerifyingCoupon || !!appliedCoupon}
+                          />
+                          <Button 
+                            type="button" 
+                            variant={appliedCoupon ? "secondary" : "outline"} 
+                            size="sm" 
+                            onClick={handleApplyCoupon}
+                            disabled={isVerifyingCoupon || !couponCode || !!appliedCoupon}
+                          >
+                            {isVerifyingCoupon ? <Loader2 className="h-4 w-4 animate-spin" /> : appliedCoupon ? 'Applied' : 'Apply'}
+                          </Button>
+                          {appliedCoupon && (
+                            <Button type="button" variant="ghost" size="sm" onClick={() => {setAppliedCoupon(null); setCouponCode('');}}>Remove</Button>
+                          )}
+                        </div>
+                        {appliedCoupon && (
+                          <p className="text-xs text-green-600 mt-1 font-medium flex items-center gap-1">
+                            <TicketPercent className="h-3 w-3" />
+                            {appliedCoupon.code} applied: -₹{discountAmount.toFixed(2)}
+                          </p>
+                        )}
+                      </div>
+
                       <div className="flex justify-between"><span>Shipping</span><span>₹0.00</span></div>
-                      <div className="flex justify-between font-bold text-lg"><span>Total</span><span>₹{cartTotal.toFixed(2)}</span></div>
+                      {discountAmount > 0 && (
+                        <div className="flex justify-between text-green-600 font-medium">
+                          <span>Discount</span>
+                          <span>-₹{discountAmount.toFixed(2)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between font-bold text-lg border-t pt-2">
+                        <span>Total</span>
+                        <span>₹{finalTotal.toFixed(2)}</span>
+                      </div>
                   </div>
                 </CardContent>
               </Card>
@@ -277,7 +360,7 @@ export default function CheckoutPage() {
                       Processing...
                     </>
                   ) : (
-                    `Place Order (₹${cartTotal.toFixed(2)})`
+                    `Place Order (₹${finalTotal.toFixed(2)})`
                   )}
               </Button>
             </div>

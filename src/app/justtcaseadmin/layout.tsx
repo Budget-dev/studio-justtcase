@@ -13,7 +13,7 @@ import {
   Shield,
   Headphones,
   HardDrive,
-  Package2,
+  TicketPercent,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserNav } from '@/components/auth/user-nav';
@@ -155,6 +155,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
+                <Link
+                    href="/justtcaseadmin/coupons"
+                    className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary", pathname.startsWith('/justtcaseadmin/coupons') ? 'text-primary bg-muted' : 'text-muted-foreground')}
+                  >
+                    <TicketPercent className="h-4 w-4" />
+                    Coupons
+                </Link>
                  <Link
                     href="/justtcaseadmin/orders"
                     className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary", pathname.startsWith('/justtcaseadmin/orders') ? 'text-primary bg-muted' : 'text-muted-foreground')}
