@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Home, Info, Mail, Menu, Shield, Volume2, Cpu, ChevronDown, TicketPercent, HardDrive, Headphones, User as UserIcon } from 'lucide-react';
+import { Home, Info, Mail, Menu, Shield, Volume2, Cpu, ChevronDown, TicketPercent, HardDrive, Headphones, User as UserIcon, ShoppingBag, Search as SearchIcon } from 'lucide-react';
 import CartIcon from '@/components/cart/cart-icon';
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -122,11 +122,23 @@ const Header = () => {
                     </SheetHeader>
                      <nav className="grid gap-2 text-lg font-medium mt-8">
                         {user ? (
-                           <SheetClose asChild>
-                              <Link href="/account" className="flex items-center gap-4 px-2.5 text-foreground font-bold mb-4">
-                                 <UserIcon className="h-5 w-5" /> Account
-                              </Link>
-                           </SheetClose>
+                           <>
+                             <SheetClose asChild>
+                                <Link href="/account" className="flex items-center gap-4 px-2.5 text-foreground font-bold">
+                                   <UserIcon className="h-5 w-5" /> Account
+                                </Link>
+                             </SheetClose>
+                             <SheetClose asChild>
+                                <Link href="/account/orders" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
+                                   <ShoppingBag className="h-5 w-5" /> My Orders
+                                </Link>
+                             </SheetClose>
+                             <SheetClose asChild>
+                                <Link href="/track-order" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground mb-4">
+                                   <SearchIcon className="h-5 w-5" /> Track Order
+                                </Link>
+                             </SheetClose>
+                           </>
                         ) : (
                            <SheetClose asChild>
                               <Link href="/login" className="flex items-center gap-4 px-2.5 text-accent font-bold mb-4">
@@ -225,11 +237,23 @@ const Header = () => {
                     </SheetHeader>
                     <nav className="grid gap-2 text-lg font-medium mt-8">
                       {user ? (
-                         <SheetClose asChild>
-                            <Link href="/account" className="flex items-center gap-4 px-2.5 text-foreground font-bold mb-2">
-                               <UserIcon className="h-5 w-5" /> Account
-                            </Link>
-                         </SheetClose>
+                         <>
+                           <SheetClose asChild>
+                              <Link href="/account" className="flex items-center gap-4 px-2.5 text-foreground font-bold">
+                                 <UserIcon className="h-5 w-5" /> Account
+                              </Link>
+                           </SheetClose>
+                           <SheetClose asChild>
+                                <Link href="/account/orders" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
+                                   <ShoppingBag className="h-5 w-5" /> My Orders
+                                </Link>
+                             </SheetClose>
+                             <SheetClose asChild>
+                                <Link href="/track-order" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground mb-2">
+                                   <SearchIcon className="h-5 w-5" /> Track Order
+                                </Link>
+                             </SheetClose>
+                         </>
                       ) : (
                          <SheetClose asChild>
                             <Link href="/login" className="flex items-center gap-4 px-2.5 text-accent font-bold mb-2">
