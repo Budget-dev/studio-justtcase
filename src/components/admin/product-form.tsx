@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProducts } from '@/context/product-context';
 import type { Product } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
@@ -22,7 +23,7 @@ const productSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
-  category: z.string().min(1, 'Category (Brand) is required.'),
+  category: z.string().min(1, 'Brand is required.'),
   type: z.string().optional(),
   imageUrl: z.any().refine(val => (typeof val === 'string' && val.length > 0) || val instanceof File, { message: 'Main image is required.' }),
   imageHint: z.string().optional(),
@@ -42,6 +43,17 @@ interface ProductFormProps {
   product?: Product;
   prefilledType?: string;
 }
+
+const BRANDS = [
+  'Apple',
+  'Samsung',
+  'Google',
+  'OnePlus',
+  'JusttCase Audio',
+  'Charging',
+  'Accessories',
+  'Other'
+];
 
 const ImageUploadField = ({ value, onChange }: { value: File | string | null, onChange: (file: File) => void }) => {
     const [preview, setPreview] = useState<string | null>(null);
@@ -203,7 +215,6 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
         onOpenChange(false);
     } catch (error) {
         console.error("Failed to upload images or save product", error);
-        // Here you would show a toast to the user
     } finally {
         setIsUploading(false);
     }
@@ -233,7 +244,22 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
                       <FormItem><FormLabel>Price</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
                   <FormField control={form.control} name="category" render={({ field }) => (
-                      <FormItem><FormLabel>Brand</FormLabel><FormControl><Input placeholder="e.g. Apple, Samsung" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem>
+                        <FormLabel>Brand</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select Brand" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {BRANDS.map(brand => (
+                              <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
                   )}/>
                   <FormField control={form.control} name="type" render={({ field }) => (
                       <FormItem>
