@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -15,7 +16,10 @@ import { useUser, useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp, doc, writeBatch } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CreditCard, Truck } from 'lucide-react';
+import { CreditCard, Truck, Loader2 } from 'lucide-react';
+import { createRazorpayOrder } from './razorpay-action';
+import Script from 'next/script';
+import { useState } from 'react';
 
 const checkoutSchema = z.object({
   email: z.string().email(),
@@ -28,14 +32,17 @@ const checkoutSchema = z.object({
   }),
 });
 
+type CheckoutFormValues = z.infer<typeof checkoutSchema>;
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartItems, cartTotal, clearCart } = useCart();
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const form = useForm<z.infer<typeof checkoutSchema>>({
+  const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: { 
       email: user?.email || "", 
@@ -47,7 +54,41 @@ export default function CheckoutPage() {
     },
   });
 
-  const onSubmit = async (data: z.infer<typeof checkoutSchema>) => {
+  const saveOrderToFirestore = async (data: CheckoutFormValues, paymentRef: string) => {
+    if (!user || !firestore) return;
+
+    const orderData = {
+        userId: user.uid,
+        userEmail: user.email || 'N/A',
+        orderDate: serverTimestamp(),
+        totalAmount: cartTotal,
+        status: 'Pending' as const,
+        shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
+        paymentConfirmationDetails: paymentRef
+    };
+
+    // Create the main order document
+    const orderRef = await addDoc(collection(firestore, 'users', user.uid, 'orders'), orderData);
+    
+    // Create a batch write for all the order items
+    const batch = writeBatch(firestore);
+    cartItems.forEach(item => {
+        const itemRef = doc(collection(firestore, 'users', user.uid, 'orders', orderRef.id, 'items'));
+        batch.set(itemRef, {
+            productId: item.product.id,
+            quantity: item.quantity,
+            priceAtPurchase: item.product.price,
+            productName: item.product.name,
+            productImageUrl: item.product.imageUrl,
+        });
+    });
+
+    await batch.commit();
+    clearCart();
+    router.push('/checkout/success');
+  };
+
+  const onSubmit = async (data: CheckoutFormValues) => {
     if (!user || !firestore) {
         toast({
             variant: "destructive",
@@ -57,45 +98,52 @@ export default function CheckoutPage() {
         return;
     }
 
+    setIsProcessing(true);
+
     try {
-        const orderData = {
-            userId: user.uid,
-            userEmail: user.email || 'N/A',
-            orderDate: serverTimestamp(),
-            totalAmount: cartTotal,
-            status: 'Pending' as const,
-            shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
-            paymentConfirmationDetails: data.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Pending UPI Payment'
-        };
+        if (data.paymentMethod === 'upi') {
+            // Trigger Razorpay Payment
+            const orderResponse = await createRazorpayOrder(cartTotal);
+            
+            const options = {
+                key: orderResponse.key,
+                amount: orderResponse.amount,
+                currency: "INR",
+                name: "Justtcase",
+                description: "Purchase from Justtcase Store",
+                order_id: orderResponse.orderId,
+                handler: async function (response: any) {
+                    // Success callback from Razorpay
+                    await saveOrderToFirestore(data, `Razorpay ID: ${response.razorpay_payment_id}`);
+                },
+                prefill: {
+                    name: data.name,
+                    email: data.email,
+                },
+                theme: {
+                    color: "#F59E0B",
+                },
+                modal: {
+                    ondismiss: function() {
+                        setIsProcessing(false);
+                    }
+                }
+            };
 
-        // Create the main order document
-        const orderRef = await addDoc(collection(firestore, 'users', user.uid, 'orders'), orderData);
-        
-        // Create a batch write for all the order items
-        const batch = writeBatch(firestore);
-        cartItems.forEach(item => {
-            const itemRef = doc(collection(firestore, 'users', user.uid, 'orders', orderRef.id, 'items'));
-            batch.set(itemRef, {
-                productId: item.product.id,
-                quantity: item.quantity,
-                priceAtPurchase: item.product.price,
-                productName: item.product.name,
-                productImageUrl: item.product.imageUrl,
-            });
-        });
-
-        // Commit the batch
-        await batch.commit();
-
-        clearCart();
-        router.push('/checkout/success');
-    } catch (error) {
-        console.error("Failed to create order:", error);
+            const rzp = new (window as any).Razorpay(options);
+            rzp.open();
+        } else {
+            // Cash on Delivery
+            await saveOrderToFirestore(data, 'Cash on Delivery');
+        }
+    } catch (error: any) {
+        console.error("Order process error:", error);
         toast({
             variant: "destructive",
             title: "Order Failed",
-            description: "There was an issue placing your order. Please try again.",
+            description: error.message || "There was an issue processing your order.",
         });
+        setIsProcessing(false);
     }
   };
 
@@ -109,123 +157,133 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="font-headline text-4xl font-bold text-center">Checkout</h1>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10 grid lg:grid-cols-2 gap-12">
-          <div>
-            <Card>
-              <CardHeader>
-                <CardTitle className="font-headline text-2xl">Shipping Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-4">
-                  <FormField control={form.control} name="email" render={({ field }) => (
-                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                  )}/>
-                  <FormField control={form.control} name="name" render={({ field }) => (
-                    <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                  )}/>
-                  <FormField control={form.control} name="address" render={({ field }) => (
-                    <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                  )}/>
-                  <div className="grid grid-cols-2 gap-4">
-                  <FormField control={form.control} name="city" render={({ field }) => (
-                      <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+    <>
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      <div className="container mx-auto px-4 py-12">
+        <h1 className="font-headline text-4xl font-bold text-center">Checkout</h1>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10 grid lg:grid-cols-2 gap-12">
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Shipping Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-4">
+                    <FormField control={form.control} name="email" render={({ field }) => (
+                      <FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                     )}/>
-                  <FormField control={form.control} name="zip" render={({ field }) => (
-                      <FormItem><FormLabel>ZIP Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormField control={form.control} name="name" render={({ field }) => (
+                      <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                     )}/>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="mt-8">
-              <CardHeader>
-                <CardTitle className="font-headline text-2xl">Payment Method</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <FormField
-                  control={form.control}
-                  name="paymentMethod"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="space-y-4"
-                        >
-                          <FormItem>
-                            <Card className="p-4 has-[:checked]:border-primary">
-                              <FormControl>
-                                <RadioGroupItem value="cod" id="cod" className="peer sr-only"/>
-                              </FormControl>
-                              <FormLabel htmlFor="cod" className="flex items-center gap-4 cursor-pointer">
-                                <Truck className="h-6 w-6"/>
-                                <div className="grid gap-1.5">
-                                  <span className="font-semibold">Cash on Delivery (COD)</span>
-                                  <span className="text-sm text-muted-foreground">Pay with cash upon delivery.</span>
-                                </div>
-                              </FormLabel>
-                            </Card>
-                          </FormItem>
-                          <FormItem>
-                            <Card className="p-4 has-[:checked]:border-primary">
-                              <FormControl>
-                                <RadioGroupItem value="upi" id="upi" className="peer sr-only" />
-                              </FormControl>
-                              <FormLabel htmlFor="upi" className="flex items-center gap-4 cursor-pointer">
-                                <CreditCard className="h-6 w-6"/>
-                                <div className="grid gap-1.5">
-                                  <span className="font-semibold">UPI / PhonePe</span>
-                                  <span className="text-sm text-muted-foreground">Pay with any UPI app.</span>
-                                </div>
-                              </FormLabel>
-                            </Card>
-                          </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage className="pt-2"/>
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-          </div>
-          
-          <div>
-            <Card>
-              <CardHeader><CardTitle className="font-headline text-2xl">Order Summary</CardTitle></CardHeader>
-              <CardContent className="space-y-4">
-                {cartItems.map(item => (
-                  <div key={item.product.id} className="flex justify-between items-center">
-                    <div className="flex items-center gap-4">
-                        <div className="relative h-16 w-16 rounded-md overflow-hidden">
-                          <Image src={item.product.imageUrl} alt={item.product.name} fill className="object-cover" />
-                        </div>
-                        <div>
-                          <p className="font-semibold">{item.product.name}</p>
-                          <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
-                        </div>
+                    <FormField control={form.control} name="address" render={({ field }) => (
+                      <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    )}/>
+                    <div className="grid grid-cols-2 gap-4">
+                    <FormField control={form.control} name="city" render={({ field }) => (
+                        <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                      )}/>
+                    <FormField control={form.control} name="zip" render={({ field }) => (
+                        <FormItem><FormLabel>ZIP Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                      )}/>
                     </div>
-                    <p className="font-medium">₹{(item.product.price * item.quantity).toFixed(2)}</p>
                   </div>
-                ))}
-                <div className="pt-4 border-t space-y-2">
-                    <div className="flex justify-between"><span>Subtotal</span><span>₹{cartTotal.toFixed(2)}</span></div>
-                    <div className="flex justify-between"><span>Shipping</span><span>₹0.00</span></div>
-                    <div className="flex justify-between font-bold text-lg"><span>Total</span><span>₹{cartTotal.toFixed(2)}</span></div>
-                </div>
-              </CardContent>
-            </Card>
-            <Button type="submit" size="lg" className="w-full mt-6 font-bold text-lg" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Placing Order...' : `Place Order (₹${cartTotal.toFixed(2)})`}
-            </Button>
-          </div>
-        </form>
-      </Form>
-    </div>
+                </CardContent>
+              </Card>
+
+              <Card className="mt-8">
+                <CardHeader>
+                  <CardTitle className="font-headline text-2xl">Payment Method</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <FormField
+                    control={form.control}
+                    name="paymentMethod"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="space-y-4"
+                          >
+                            <FormItem>
+                              <Card className="p-4 has-[:checked]:border-primary">
+                                <FormControl>
+                                  <RadioGroupItem value="cod" id="cod" className="peer sr-only"/>
+                                </FormControl>
+                                <FormLabel htmlFor="cod" className="flex items-center gap-4 cursor-pointer">
+                                  <Truck className="h-6 w-6"/>
+                                  <div className="grid gap-1.5">
+                                    <span className="font-semibold">Cash on Delivery (COD)</span>
+                                    <span className="text-sm text-muted-foreground">Pay with cash upon delivery.</span>
+                                  </div>
+                                </FormLabel>
+                              </Card>
+                            </FormItem>
+                            <FormItem>
+                              <Card className="p-4 has-[:checked]:border-primary">
+                                <FormControl>
+                                  <RadioGroupItem value="upi" id="upi" className="peer sr-only" />
+                                </FormControl>
+                                <FormLabel htmlFor="upi" className="flex items-center gap-4 cursor-pointer">
+                                  <CreditCard className="h-6 w-6"/>
+                                  <div className="grid gap-1.5">
+                                    <span className="font-semibold">UPI / Online Payment (Razorpay)</span>
+                                    <span className="text-sm text-muted-foreground">Pay securely via UPI, NetBanking or Wallets.</span>
+                                  </div>
+                                </FormLabel>
+                              </Card>
+                            </FormItem>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage className="pt-2"/>
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div>
+              <Card>
+                <CardHeader><CardTitle className="font-headline text-2xl">Order Summary</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                  {cartItems.map(item => (
+                    <div key={item.product.id} className="flex justify-between items-center">
+                      <div className="flex items-center gap-4">
+                          <div className="relative h-16 w-16 rounded-md overflow-hidden">
+                            <Image src={item.product.imageUrl} alt={item.product.name} fill className="object-cover" />
+                          </div>
+                          <div>
+                            <p className="font-semibold">{item.product.name}</p>
+                            <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                          </div>
+                      </div>
+                      <p className="font-medium">₹{(item.product.price * item.quantity).toFixed(2)}</p>
+                    </div>
+                  ))}
+                  <div className="pt-4 border-t space-y-2">
+                      <div className="flex justify-between"><span>Subtotal</span><span>₹{cartTotal.toFixed(2)}</span></div>
+                      <div className="flex justify-between"><span>Shipping</span><span>₹0.00</span></div>
+                      <div className="flex justify-between font-bold text-lg"><span>Total</span><span>₹{cartTotal.toFixed(2)}</span></div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Button type="submit" size="lg" className="w-full mt-6 font-bold text-lg" disabled={isProcessing}>
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    `Place Order (₹${cartTotal.toFixed(2)})`
+                  )}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </div>
+    </>
   );
 }
