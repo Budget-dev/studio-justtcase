@@ -8,8 +8,8 @@ import Footer from '@/components/layout/footer';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'JustCase',
-  description: 'Your one-stop shop for phone cases and accessories.',
+  title: 'Justtcase',
+  description: 'Your one-stop shop for premium phone cases and accessories.',
 };
 
 export default function RootLayout({
