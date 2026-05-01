@@ -1,14 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import type { Product } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
-import { mockProducts } from '@/lib/mock-data'; // Using mock data
-import { v4 as uuidv4 } from 'uuid';
-
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, query, orderBy } from 'firebase/firestore';
+import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 interface ProductContextType {
   products: Product[];
+  isLoading: boolean;
   addProduct: (product: Omit<Product, 'id'>) => void;
   updateProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
@@ -18,36 +18,39 @@ interface ProductContextType {
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export const ProductProvider = ({ children }: { children: ReactNode }) => {
-  const { toast } = useToast();
-  const [products, setProducts] = useState<Product[]>(mockProducts);
+  const firestore = useFirestore();
+
+  const productsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'products'), orderBy('name', 'asc'));
+  }, [firestore]);
+
+  const { data: productsData, isLoading } = useCollection<Product>(productsQuery);
+  const products = productsData || [];
 
   const addProduct = (productData: Omit<Product, 'id'>) => {
-    const newProduct = { ...productData, id: uuidv4() };
-    setProducts(prevProducts => [newProduct, ...prevProducts]);
-    toast({
-        title: 'Product Added',
-        description: `${productData.name} has been successfully added.`,
+    if (!firestore) return;
+    const colRef = collection(firestore, 'products');
+    addDocumentNonBlocking(colRef, {
+      ...productData,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     });
   };
 
   const updateProduct = (updatedProduct: Product) => {
-    setProducts(prevProducts => 
-      prevProducts.map(p => p.id === updatedProduct.id ? updatedProduct : p)
-    );
-    toast({
-        title: 'Product Updated',
-        description: `${updatedProduct.name} has been successfully updated.`,
+    if (!firestore) return;
+    const docRef = doc(firestore, 'products', updatedProduct.id);
+    updateDocumentNonBlocking(docRef, {
+      ...updatedProduct,
+      updatedAt: new Date().toISOString(),
     });
   };
 
   const deleteProduct = (productId: string) => {
-    const productName = products.find(p => p.id === productId)?.name || 'Product';
-    setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
-    toast({
-        title: 'Product Deleted',
-        description: `${productName} has been deleted.`,
-        variant: 'destructive',
-    });
+    if (!firestore) return;
+    const docRef = doc(firestore, 'products', productId);
+    deleteDocumentNonBlocking(docRef);
   };
   
   const getProductById = (productId: string) => {
@@ -55,7 +58,7 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <ProductContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, getProductById }}>
+    <ProductContext.Provider value={{ products, isLoading, addProduct, updateProduct, deleteProduct, getProductById }}>
       {children}
     </ProductContext.Provider>
   );
