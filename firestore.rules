@@ -13,18 +13,6 @@
  *    specific user. This includes their profile, cart, orders, and preferences.
  * 2. /products/{productId} : A flat, top-level collection for all product data, which
  *    is intended for public read access.
- *
- * Key Security Decisions:
- * - User Enumeration is Disabled for non-admins: Listing documents in the top-level `/users`
- *   collection is explicitly forbidden for regular users to protect privacy. Admins can list users.
- * - Admin-Managed Public Content: The `/products` collection is publicly readable by
- *   anyone, but write operations (create, update, delete) are restricted to
- *   administrators, whose status is determined by their email address.
- * - Path-Based Authorization: Rules heavily rely on the document path for authorization
- *   checks, which is highly performant and avoids costly cross-document `get()` calls.
- * - Data Integrity: On creation, documents inside a user's tree (like Orders or Carts)
- *   must contain a `userId` field that matches the path, creating a permanent,
- *   verifiable link to the owner. This field is enforced as immutable on updates.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -73,8 +61,21 @@ service cloud.firestore {
 
         match /items/{itemId} {
           allow get, list: if isOwner(userId) || isAdmin();
-          allow write: if false; // Immutable after order
+          allow create: if isOwner(userId); // Allow creation during checkout
+          allow update, delete: if isAdmin(); // Immutable for users after creation
         }
+      }
+      
+      // Allow user to manage their own cart
+      match /cart/{cartId} {
+        allow read, write: if isOwner(userId);
+        match /items/{itemId} {
+          allow read, write: if isOwner(userId);
+        }
+      }
+      
+      match /preferences/{prefId} {
+        allow read, write: if isOwner(userId);
       }
     }
 

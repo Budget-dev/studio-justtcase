@@ -12,7 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc, writeBatch, query, where, getDocs, limit } from 'firebase/firestore';
+import { collection, serverTimestamp, doc, writeBatch, query, where, getDocs, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { CreditCard, Truck, Loader2, TicketPercent } from 'lucide-react';
@@ -97,37 +97,53 @@ export default function CheckoutPage() {
   const saveOrderToFirestore = async (data: CheckoutFormValues, paymentRef: string) => {
     if (!user || !firestore) return;
 
-    const orderData = {
-        userId: user.uid,
-        userEmail: user.email || 'N/A',
-        orderDate: serverTimestamp(),
-        totalAmount: finalTotal,
-        discountAmount: discountAmount,
-        appliedCoupon: appliedCoupon?.code || null,
-        status: 'Pending' as const,
-        shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
-        paymentConfirmationDetails: paymentRef
-    };
+    try {
+      const batch = writeBatch(firestore);
+      
+      // Generate a new ID for the order first so we can use it for items
+      const orderRef = doc(collection(firestore, 'users', user.uid, 'orders'));
+      
+      const orderData = {
+          id: orderRef.id,
+          userId: user.uid,
+          userEmail: user.email || 'N/A',
+          orderDate: serverTimestamp(),
+          totalAmount: finalTotal,
+          discountAmount: discountAmount,
+          appliedCoupon: appliedCoupon?.code || null,
+          status: 'Pending' as const,
+          shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
+          paymentConfirmationDetails: paymentRef,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+      };
 
-    // Create the main order document
-    const orderRef = await addDoc(collection(firestore, 'users', user.uid, 'orders'), orderData);
-    
-    // Create a batch write for all the order items
-    const batch = writeBatch(firestore);
-    cartItems.forEach(item => {
-        const itemRef = doc(collection(firestore, 'users', user.uid, 'orders', orderRef.id, 'items'));
-        batch.set(itemRef, {
-            productId: item.product.id,
-            quantity: item.quantity,
-            priceAtPurchase: item.product.price,
-            productName: item.product.name,
-            productImageUrl: item.product.imageUrl,
-        });
-    });
+      // Set the order document in the batch
+      batch.set(orderRef, orderData);
+      
+      // Add all order items to the same batch
+      cartItems.forEach(item => {
+          const itemRef = doc(collection(firestore, 'users', user.uid, 'orders', orderRef.id, 'items'));
+          batch.set(itemRef, {
+              id: itemRef.id,
+              orderId: orderRef.id,
+              productId: item.product.id,
+              quantity: item.quantity,
+              priceAtPurchase: item.product.price,
+              productName: item.product.name,
+              productImageUrl: item.product.imageUrl,
+          });
+      });
 
-    await batch.commit();
-    clearCart();
-    router.push('/checkout/success');
+      // Commit everything atomically
+      await batch.commit();
+      
+      clearCart();
+      router.push('/checkout/success');
+    } catch (error: any) {
+      console.error("Firestore batch error:", error);
+      throw new Error(error.message || "Failed to save order. Please try again.");
+    }
   };
 
   const onSubmit = async (data: CheckoutFormValues) => {
@@ -155,8 +171,13 @@ export default function CheckoutPage() {
                 description: "Purchase from Justtcase Store",
                 order_id: orderResponse.orderId,
                 handler: async function (response: any) {
-                    // Success callback from Razorpay
-                    await saveOrderToFirestore(data, `Razorpay ID: ${response.razorpay_payment_id}`);
+                    try {
+                        // Success callback from Razorpay
+                        await saveOrderToFirestore(data, `Razorpay ID: ${response.razorpay_payment_id}`);
+                    } catch (e: any) {
+                        toast({ variant: 'destructive', title: 'Order Save Error', description: e.message });
+                        setIsProcessing(false);
+                    }
                 },
                 prefill: {
                     name: data.name,
