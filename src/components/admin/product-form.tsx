@@ -18,6 +18,7 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { v4 as uuidv4 } from 'uuid';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 const productSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -108,6 +109,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
   const [isUploading, setIsUploading] = useState(false);
   const app = useFirebaseApp();
   const storage = getStorage(app);
+  const { toast } = useToast();
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -209,12 +211,19 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
 
         if (product) {
           updateProduct({ ...product, ...productData, id: product.id });
+          toast({ title: 'Product Updated', description: 'Changes have been saved successfully.' });
         } else {
           addProduct(productData as Omit<Product, 'id'>);
+          toast({ title: 'Product Created', description: 'New product has been added to the catalog.' });
         }
         onOpenChange(false);
-    } catch (error) {
+    } catch (error: any) {
         console.error("Failed to upload images or save product", error);
+        toast({
+          variant: 'destructive',
+          title: 'Error Saving Product',
+          description: error.message || 'There was an issue uploading your images or saving the product. Please check your connection and try again.'
+        });
     } finally {
         setIsUploading(false);
     }
@@ -365,8 +374,12 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
             <DialogFooter className="pt-4 border-t flex-shrink-0">
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
                 <Button type="submit" disabled={isUploading}>
-                    {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isUploading ? 'Saving...' : (product ? 'Save Changes' : 'Create Product')}
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (product ? 'Save Changes' : 'Create Product')}
                 </Button>
             </DialogFooter>
           </form>
