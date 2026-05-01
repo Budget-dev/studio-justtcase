@@ -5,8 +5,9 @@ import ProductCard from '@/components/store/product-card';
 import { useProducts } from '@/context/product-context';
 import type { Product } from '@/lib/types';
 import { PackageOpen } from 'lucide-react';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 const categoryConfig = {
   protection: {
@@ -22,7 +23,7 @@ const categoryConfig = {
   gadgets: {
     title: 'Gadgets',
     description: 'Explore our essential gadgets to complement your digital lifestyle.',
-    subcategories: [], // No sub-tabs needed for the general gadgets page.
+    subcategories: [],
   }
 };
 
@@ -62,13 +63,22 @@ export default function FilteredProductsPage() {
     return categoryProducts.filter(p => p.type?.toLowerCase() === activeSubcategory.toLowerCase());
   }, [products, mainCategory, activeSubcategory]);
 
-  // Reset active subcategory when main category changes
+  const groupedProducts = useMemo(() => {
+    const groups: { [key: string]: Product[] } = {};
+    filteredProducts.forEach(product => {
+      const brand = product.category || 'Other';
+      if (!groups[brand]) groups[brand] = [];
+      groups[brand].push(product);
+    });
+    return groups;
+  }, [filteredProducts]);
+
   useEffect(() => {
     setActiveSubcategory('All');
   }, [mainCategory]);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col min-h-screen">
       <div className="container mx-auto px-4 pt-12">
         <div className="text-center mb-10">
           <h1 className="font-headline text-4xl md:text-5xl font-bold">{config.title}</h1>
@@ -103,9 +113,19 @@ export default function FilteredProductsPage() {
       
       <main className="container mx-auto px-4 py-8">
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8 animate-in fade-in-50 duration-300">
-            {filteredProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
+          <div className="space-y-12 animate-in fade-in-50 duration-300">
+            {Object.entries(groupedProducts).map(([brand, brandProducts]) => (
+              <div key={brand} className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <h2 className="font-headline text-2xl font-bold text-foreground shrink-0">{brand}</h2>
+                  <Separator className="flex-grow" />
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+                  {brandProducts.map(product => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         ) : (
