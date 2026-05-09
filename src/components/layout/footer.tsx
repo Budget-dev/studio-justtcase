@@ -1,101 +1,115 @@
+'use client';
+
 import Link from "next/link";
 import { Twitter, Instagram, Facebook } from "lucide-react";
 import { Button } from "../ui/button";
 import { Logo } from "../logo";
 
+const sections = [
+  { 
+    title: 'Shop', 
+    links: [
+      { name: 'All Products', href: '/products' },
+      { name: 'Protection', href: '/products/view/protection' },
+      { name: 'Sound', href: '/products/view/sound' },
+      { name: 'Gadgets', href: '/products/view/gadgets' },
+    ] 
+  },
+  { 
+    title: 'Support', 
+    links: [
+      { name: 'Contact Us', href: '/contact' }, 
+      { name: 'Track Your Order', href: '/track-order' }, 
+      { name: 'FAQs', href: '/faq' }, 
+    ] 
+  },
+  { 
+    title: 'Company', 
+    links: [
+      { name: 'About Us', href: '/about' }, 
+      { name: 'Careers', href: '/careers' }, 
+      { name: 'Press Room', href: '/press' },
+    ]
+  },
+];
+
+const legalLinks = [
+  { name: 'Privacy Policy', href: '/privacy-policy' },
+  { name: 'Terms & Conditions', href: '/terms-conditions' },
+  { name: 'Shipping Policy', href: '/shipping-policy' },
+  { name: 'Refund & Return', href: '/refund-return-policy' },
+  { name: 'Cancellation', href: '/cancellation-policy' },
+  { name: 'Warranty', href: '/warranty' },
+];
+
+const socialLinks = [
+  { icon: <Instagram className="size-5" />, href: "#", label: "Instagram" },
+  { icon: <Facebook className="size-5" />, href: "#", label: "Facebook" },
+  { icon: <Twitter className="size-5" />, href: "#", label: "Twitter" },
+];
+
 const Footer = () => {
-  const socialLinks = [
-    { name: "Twitter", href: "#", icon: Twitter },
-    { name: "Instagram", href: "#", icon: Instagram },
-    { name: "Facebook", href: "#", icon: Facebook },
-  ];
-
-  const footerLinks = [
-    { 
-      title: 'Shop', 
-      links: [
-        { name: 'All Products', href: '/products' },
-        { name: 'Protection', href: '/products/view/protection' },
-        { name: 'Sound', href: '/products/view/sound' },
-        { name: 'Gadgets', href: '/products/view/gadgets' },
-      ] 
-    },
-    { 
-      title: 'Support', 
-      links: [
-        { name: 'Contact', href: '/contact' }, 
-        { name: 'FAQ', href: '/faq' }, 
-        { name: 'Track Order', href: '/track-order' }, 
-      ] 
-    },
-    {
-      title: 'Policies',
-      links: [
-        { name: 'Privacy Policy', href: '/privacy-policy' },
-        { name: 'Terms & Conditions', href: '/terms-conditions' },
-        { name: 'Shipping Policy', href: '/shipping-policy' },
-        { name: 'Refund & Return Policy', href: '/refund-return-policy' },
-        { name: 'Cancellation Policy', href: '/cancellation-policy' },
-        { name: 'Warranty / Guarantee', href: '/warranty' },
-      ]
-    },
-    { 
-      title: 'Company', 
-      links: [
-        { name: 'About Us', href: '/about' }, 
-        { name: 'Careers', href: '/careers' }, 
-        { name: 'Press', href: '/press' },
-      ]
-    },
-  ];
-
   return (
-    <footer className="bg-card border-t">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-1">
-             <Link href="/" className="flex items-center space-x-2">
-              <Logo />
-            </Link>
-            <p className="mt-4 text-muted-foreground text-sm max-w-xs">Modern luxury minimal e-commerce.</p>
-            <div className="flex items-center space-x-4 mt-4">
-                {socialLinks.map(social => (
-                    <Link key={social.name} href={social.href} className="text-muted-foreground hover:text-foreground">
-                        <social.icon className="h-5 w-5" />
-                        <span className="sr-only">{social.name}</span>
-                    </Link>
-                ))}
+    <section className="bg-card border-t pt-20 pb-12">
+      <div className="container mx-auto px-4">
+        <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
+          <div className="flex w-full flex-col justify-between gap-6 lg:items-start">
+            {/* Logo */}
+            <div className="flex items-center gap-2 lg:justify-start">
+              <Link href="/">
+                <Logo />
+              </Link>
+            </div>
+            <p className="max-w-[70%] text-sm text-muted-foreground">
+              Aesthetic Meets Armor. Premium accessories born in Hyderabad, designed for your everyday extraordinary tech.
+            </p>
+            <ul className="flex items-center space-x-6 text-muted-foreground">
+              {socialLinks.map((social, idx) => (
+                <li key={idx} className="font-medium hover:text-primary transition-colors">
+                  <a href={social.href} aria-label={social.label}>
+                    {social.icon}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2">
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/justtcaseadmin">Admin Panel</Link>
+              </Button>
             </div>
           </div>
-          <div className="col-span-1 grid grid-cols-2 sm:grid-cols-4 gap-8 md:col-span-1 lg:col-span-4">
-            {footerLinks.map(section => (
-                <div key={section.title}>
-                <h3 className="font-semibold text-foreground">{section.title}</h3>
-                <ul className="mt-4 space-y-3">
-                    {section.links.map(link => (
-                    <li key={link.name}>
-                        <Link href={link.href} className="text-sm text-muted-foreground hover:text-foreground">
-                        {link.name}
-                        </Link>
+          <div className="grid w-full gap-8 md:grid-cols-3 lg:gap-20">
+            {sections.map((section, sectionIdx) => (
+              <div key={sectionIdx}>
+                <h3 className="mb-4 font-bold text-foreground uppercase tracking-wider text-xs">{section.title}</h3>
+                <ul className="space-y-3 text-sm text-muted-foreground">
+                  {section.links.map((link, linkIdx) => (
+                    <li
+                      key={linkIdx}
+                      className="font-medium hover:text-primary transition-colors"
+                    >
+                      <Link href={link.href}>{link.name}</Link>
                     </li>
-                    ))}
-                    {section.title === 'Company' && (
-                        <li className="mt-3">
-                           <Button asChild variant="secondary" size="sm">
-                                <Link href="/justtcaseadmin">Admin</Link>
-                            </Button>
-                        </li>
-                    )}
+                  ))}
                 </ul>
-                </div>
+              </div>
             ))}
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Justtcase Commerce. All rights reserved.</p>
+        <div className="mt-16 flex flex-col justify-between gap-4 border-t pt-8 text-xs font-medium text-muted-foreground md:flex-row md:items-center md:text-left">
+          <p className="order-2 lg:order-1">
+            © {new Date().getFullYear()} Justtcase Commerce. All rights reserved.
+          </p>
+          <ul className="order-1 flex flex-wrap gap-4 md:order-2 md:flex-row">
+            {legalLinks.map((link, idx) => (
+              <li key={idx} className="hover:text-primary transition-colors">
+                <Link href={link.href}> {link.name}</Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </footer>
+    </section>
   );
 };
 
