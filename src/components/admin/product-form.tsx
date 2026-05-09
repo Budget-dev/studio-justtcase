@@ -30,6 +30,8 @@ const productSchema = z.object({
   specifications: z.array(z.object({ name: z.string().min(1), value: z.string().min(1) })).optional(),
   offer: z.string().optional(),
   coupon: z.string().optional(),
+  couponDiscountType: z.enum(['percentage', 'fixed']).optional().default('percentage'),
+  couponDiscountValue: z.coerce.number().optional().default(0),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
@@ -73,6 +75,8 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
       specifications: [],
       offer: '',
       coupon: '',
+      couponDiscountType: 'percentage',
+      couponDiscountValue: 0,
     },
   });
 
@@ -103,6 +107,8 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               specifications: product.specifications || [],
               offer: product.offer || '',
               coupon: product.coupon || '',
+              couponDiscountType: product.couponDiscountType || 'percentage',
+              couponDiscountValue: product.couponDiscountValue || 0,
           });
       } else {
           form.reset({
@@ -119,6 +125,8 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               specifications: [],
               offer: '',
               coupon: '',
+              couponDiscountType: 'percentage',
+              couponDiscountValue: 0,
           });
       }
     }
@@ -293,13 +301,38 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-4 border p-4 rounded-md">
+                <h3 className="font-semibold text-sm">Product-Specific Discount</h3>
+                <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="offer" render={({ field }) => (
-                      <FormItem><FormLabel>Offer Text</FormLabel><FormControl><Input placeholder="e.g. 20% Off" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>Offer Text (Visible to users)</FormLabel><FormControl><Input placeholder="e.g. 20% Off" {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
                   <FormField control={form.control} name="coupon" render={({ field }) => (
-                      <FormItem><FormLabel>Coupon Code</FormLabel><FormControl><Input placeholder="e.g. SAVE20" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>Coupon Code</FormLabel><FormControl><Input placeholder="e.g. SAVE20" {...field} className="uppercase" /></FormControl><FormMessage /></FormItem>
                   )}/>
+                </div>
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <FormField control={form.control} name="couponDiscountType" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Discount Type</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="percentage">Percentage (%)</SelectItem>
+                            <SelectItem value="fixed">Fixed Amount (₹)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="couponDiscountValue" render={({ field }) => (
+                      <FormItem><FormLabel>Discount Value</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+                  )}/>
+                </div>
               </div>
 
               </div>

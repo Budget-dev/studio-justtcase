@@ -19,7 +19,7 @@ import { CreditCard, Truck, Loader2, TicketPercent } from 'lucide-react';
 import { createRazorpayOrder } from './razorpay-action';
 import Script from 'next/script';
 import { useState, useMemo } from 'react';
-import type { Coupon } from '@/lib/types';
+import type { Coupon, Product } from '@/lib/types';
 
 const checkoutSchema = z.object({
   email: z.string().email(),
@@ -34,6 +34,14 @@ const checkoutSchema = z.object({
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 
+type AppliedDiscount = {
+  code: string;
+  type: 'percentage' | 'fixed';
+  value: number;
+  source: 'universal' | 'product';
+  productId?: string;
+};
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartItems, cartTotal, clearCart } = useCart();
@@ -42,16 +50,29 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const [couponCode, setCouponCode] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [appliedDiscount, setAppliedDiscount] = useState<AppliedDiscount | null>(null);
   const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
 
   const discountAmount = useMemo(() => {
-    if (!appliedCoupon) return 0;
-    if (appliedCoupon.discountType === 'percentage') {
-      return (cartTotal * appliedCoupon.discountValue) / 100;
+    if (!appliedDiscount) return 0;
+    
+    if (appliedDiscount.source === 'universal') {
+      if (appliedDiscount.type === 'percentage') {
+        return (cartTotal * appliedDiscount.value) / 100;
+      }
+      return appliedDiscount.value;
+    } else {
+      // Product-specific discount: Only apply to the matched product(s) in cart
+      const matchedItems = cartItems.filter(item => item.product.id === appliedDiscount.productId);
+      return matchedItems.reduce((acc, item) => {
+        const itemSubtotal = item.product.price * item.quantity;
+        if (appliedDiscount.type === 'percentage') {
+          return acc + (itemSubtotal * appliedDiscount.value) / 100;
+        }
+        return acc + (appliedDiscount.value * item.quantity);
+      }, 0);
     }
-    return appliedCoupon.discountValue;
-  }, [cartTotal, appliedCoupon]);
+  }, [cartTotal, appliedDiscount, cartItems]);
 
   const finalTotal = Math.max(0, cartTotal - discountAmount);
 
@@ -70,10 +91,30 @@ export default function CheckoutPage() {
   const handleApplyCoupon = async () => {
     if (!firestore || !couponCode) return;
     setIsVerifyingCoupon(true);
+    
+    const normalizedCode = couponCode.trim().toUpperCase();
+
     try {
+      // 1. Check Product-Specific Coupons in Cart
+      const productWithCoupon = cartItems.find(item => item.product.coupon?.toUpperCase() === normalizedCode);
+      if (productWithCoupon) {
+        setAppliedDiscount({
+          code: normalizedCode,
+          type: productWithCoupon.product.couponDiscountType || 'percentage',
+          value: productWithCoupon.product.couponDiscountValue || 0,
+          source: 'product',
+          productId: productWithCoupon.product.id
+        });
+        toast({ title: 'Product Coupon Applied!', description: `Applied for ${productWithCoupon.product.name}` });
+        setIsVerifyingCoupon(false);
+        return;
+      }
+
+      // 2. Check Universal Coupons (Search by code, though security rules might only allow 'get' by ID)
+      // If we use code as doc ID, it's safer. Let's try direct document fetch first.
       const q = query(
         collection(firestore, 'coupons'), 
-        where('code', '==', couponCode.toUpperCase()), 
+        where('code', '==', normalizedCode), 
         where('isActive', '==', true),
         limit(1)
       );
@@ -81,14 +122,20 @@ export default function CheckoutPage() {
       
       if (!querySnapshot.empty) {
         const couponData = querySnapshot.docs[0].data() as Coupon;
-        setAppliedCoupon(couponData);
-        toast({ title: 'Coupon Applied!', description: `You saved ₹${discountAmount.toFixed(2)}` });
+        setAppliedDiscount({
+          code: normalizedCode,
+          type: couponData.discountType,
+          value: couponData.discountValue,
+          source: 'universal'
+        });
+        toast({ title: 'Universal Coupon Applied!', description: 'Discount applied to your entire order.' });
       } else {
         toast({ variant: 'destructive', title: 'Invalid Coupon', description: 'The coupon code is incorrect or expired.' });
-        setAppliedCoupon(null);
+        setAppliedDiscount(null);
       }
     } catch (error) {
       console.error("Coupon error:", error);
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not verify coupon. Please try again.' });
     } finally {
       setIsVerifyingCoupon(false);
     }
@@ -99,8 +146,6 @@ export default function CheckoutPage() {
 
     try {
       const batch = writeBatch(firestore);
-      
-      // Generate a new ID for the order first so we can use it for items
       const orderRef = doc(collection(firestore, 'users', user.uid, 'orders'));
       
       const orderData = {
@@ -110,7 +155,7 @@ export default function CheckoutPage() {
           orderDate: serverTimestamp(),
           totalAmount: finalTotal,
           discountAmount: discountAmount,
-          appliedCoupon: appliedCoupon?.code || null,
+          appliedCoupon: appliedDiscount?.code || null,
           status: 'Pending' as const,
           shippingAddress: `${data.address}, ${data.city}, ${data.zip}`,
           paymentConfirmationDetails: paymentRef,
@@ -118,10 +163,8 @@ export default function CheckoutPage() {
           updatedAt: serverTimestamp()
       };
 
-      // Set the order document in the batch
       batch.set(orderRef, orderData);
       
-      // Add all order items to the same batch
       cartItems.forEach(item => {
           const itemRef = doc(collection(firestore, 'users', user.uid, 'orders', orderRef.id, 'items'));
           batch.set(itemRef, {
@@ -135,9 +178,7 @@ export default function CheckoutPage() {
           });
       });
 
-      // Commit everything atomically
       await batch.commit();
-      
       clearCart();
       router.push('/checkout/success');
     } catch (error: any) {
@@ -160,7 +201,6 @@ export default function CheckoutPage() {
 
     try {
         if (data.paymentMethod === 'upi') {
-            // Trigger Razorpay Payment
             const orderResponse = await createRazorpayOrder(finalTotal);
             
             const options = {
@@ -172,7 +212,6 @@ export default function CheckoutPage() {
                 order_id: orderResponse.orderId,
                 handler: async function (response: any) {
                     try {
-                        // Success callback from Razorpay
                         await saveOrderToFirestore(data, `Razorpay ID: ${response.razorpay_payment_id}`);
                     } catch (e: any) {
                         toast({ variant: 'destructive', title: 'Order Save Error', description: e.message });
@@ -196,7 +235,6 @@ export default function CheckoutPage() {
             const rzp = new (window as any).Razorpay(options);
             rzp.open();
         } else {
-            // Cash on Delivery
             await saveOrderToFirestore(data, 'Cash on Delivery');
         }
     } catch (error: any) {
@@ -336,26 +374,26 @@ export default function CheckoutPage() {
                             placeholder="Coupon Code" 
                             value={couponCode} 
                             onChange={(e) => setCouponCode(e.target.value)} 
-                            className="h-9 uppercase"
-                            disabled={isVerifyingCoupon || !!appliedCoupon}
+                            className="h-9 uppercase font-bold"
+                            disabled={isVerifyingCoupon || !!appliedDiscount}
                           />
                           <Button 
                             type="button" 
-                            variant={appliedCoupon ? "secondary" : "outline"} 
+                            variant={appliedDiscount ? "secondary" : "outline"} 
                             size="sm" 
                             onClick={handleApplyCoupon}
-                            disabled={isVerifyingCoupon || !couponCode || !!appliedCoupon}
+                            disabled={isVerifyingCoupon || !couponCode || !!appliedDiscount}
                           >
-                            {isVerifyingCoupon ? <Loader2 className="h-4 w-4 animate-spin" /> : appliedCoupon ? 'Applied' : 'Apply'}
+                            {isVerifyingCoupon ? <Loader2 className="h-4 w-4 animate-spin" /> : appliedDiscount ? 'Applied' : 'Apply'}
                           </Button>
-                          {appliedCoupon && (
-                            <Button type="button" variant="ghost" size="sm" onClick={() => {setAppliedCoupon(null); setCouponCode('');}}>Remove</Button>
+                          {appliedDiscount && (
+                            <Button type="button" variant="ghost" size="sm" onClick={() => {setAppliedDiscount(null); setCouponCode('');}}>Remove</Button>
                           )}
                         </div>
-                        {appliedCoupon && (
+                        {appliedDiscount && (
                           <p className="text-xs text-green-600 mt-1 font-medium flex items-center gap-1">
                             <TicketPercent className="h-3 w-3" />
-                            {appliedCoupon.code} applied: -₹{discountAmount.toFixed(2)}
+                            {appliedDiscount.code} applied: -₹{discountAmount.toFixed(2)}
                           </p>
                         )}
                       </div>

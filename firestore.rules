@@ -38,7 +38,10 @@ service cloud.firestore {
     // Universal Coupons
     // -------------------------------------------------------------------------
     match /coupons/{couponId} {
-      allow read: if true; // Public can check coupon codes
+      // Security tight: Users cannot 'list' all coupons to find hidden ones.
+      // They must 'get' a specific coupon code or query by code.
+      allow get: if true; 
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
 

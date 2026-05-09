@@ -20,6 +20,8 @@ export type Product = {
   specifications?: Specification[];
   offer?: string;
   coupon?: string;
+  couponDiscountType?: 'percentage' | 'fixed';
+  couponDiscountValue?: number;
 };
 
 export type CartItem = {
