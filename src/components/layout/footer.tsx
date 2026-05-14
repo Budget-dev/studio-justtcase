@@ -72,11 +72,6 @@ const Footer = () => {
                 </li>
               ))}
             </ul>
-            <div className="mt-2">
-              <Button asChild variant="secondary" size="sm">
-                <Link href="/justtcaseadmin">Admin Panel</Link>
-              </Button>
-            </div>
           </div>
           <div className="grid w-full gap-8 md:grid-cols-3 lg:gap-20">
             {sections.map((section, sectionIdx) => (

@@ -80,13 +80,6 @@ export function UserNav() {
               </DropdownMenuItem>
             </Link>
           )}
-          {isAdmin && (
-            <Link href="/justtcaseadmin">
-              <DropdownMenuItem>
-                Admin
-              </DropdownMenuItem>
-            </Link>
-          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
