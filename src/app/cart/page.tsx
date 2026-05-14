@@ -7,10 +7,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Trash2, ShoppingCart } from 'lucide-react';
+import { Trash2, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, cartTotal, cartCount } = useCart();
+  const [continueShoppingUrl, setContinueShoppingUrl] = useState('/products');
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem('lastNonCartUrl');
+    if (stored) {
+      setContinueShoppingUrl(stored);
+    }
+  }, []);
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -65,7 +74,13 @@ export default function CartPage() {
                   <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="flex flex-col gap-4">
+                <Button asChild variant="link" className="text-muted-foreground hover:text-primary h-auto p-0 font-medium">
+                  <Link href={continueShoppingUrl} className="flex items-center gap-2">
+                    <ArrowLeft className="h-4 w-4" />
+                    Need more items? Continue Shopping
+                  </Link>
+                </Button>
                 <Button asChild className="w-full font-bold" size="lg">
                   <Link href="/checkout">Proceed to Checkout</Link>
                 </Button>

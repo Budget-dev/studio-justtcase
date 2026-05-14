@@ -21,7 +21,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 import { Separator } from '@/components/ui/separator';
@@ -55,8 +55,18 @@ const stickyNavLinks = [
 const Header = () => {
   const [isSticky, setIsSticky] = useState(false);
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const isHomePage = pathname === '/';
   const { user } = useUser();
+
+  // Navigation tracking for "Continue Shopping"
+  useEffect(() => {
+    const isCartOrCheckout = pathname === '/cart' || pathname.startsWith('/checkout');
+    if (!isCartOrCheckout) {
+      const fullUrl = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '');
+      sessionStorage.setItem('lastNonCartUrl', fullUrl);
+    }
+  }, [pathname, searchParams]);
 
   useEffect(() => {
     if (!isHomePage) {
