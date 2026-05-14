@@ -6,6 +6,7 @@ import { ProductProvider } from '@/context/product-context';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { FirebaseClientProvider } from '@/firebase';
+import WhatsAppButton from '@/components/whatsapp-button';
 
 export const metadata: Metadata = {
   title: 'Justtcase',
@@ -36,6 +37,7 @@ export default function RootLayout({
                 <Header />
                 <main className="flex-grow">{children}</main>
                 <Footer />
+                <WhatsAppButton />
               </div>
               <Toaster />
             </CartProvider>
