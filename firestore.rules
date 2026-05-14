@@ -30,7 +30,7 @@ service cloud.firestore {
     // Universal Coupons
     // -------------------------------------------------------------------------
     match /coupons/{couponId} {
-      // Allow get/list for everyone if they are active, so checkout can verify them.
+      // Allow get/list for everyone if they are active, so product pages and checkout can verify them.
       allow read: if isAdmin() || resource.data.active == true;
       allow write: if isAdmin();
     }

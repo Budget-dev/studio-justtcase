@@ -7,6 +7,7 @@ import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { FirebaseClientProvider } from '@/firebase';
 import WhatsAppButton from '@/components/whatsapp-button';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
   title: 'Justtcase',
@@ -34,7 +35,9 @@ export default function RootLayout({
           <ProductProvider>
             <CartProvider>
               <div className="flex min-h-screen flex-col">
-                <Header />
+                <Suspense fallback={<div className="h-16 w-full bg-background border-b" />}>
+                  <Header />
+                </Suspense>
                 <main className="flex-grow">{children}</main>
                 <Footer />
                 <WhatsAppButton />
