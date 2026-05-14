@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Twitter, Instagram, Facebook } from "lucide-react";
-import { Button } from "../ui/button";
 import { Logo } from "../logo";
 
 const sections = [
@@ -54,7 +53,6 @@ const Footer = () => {
       <div className="container mx-auto px-4">
         <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
           <div className="flex w-full flex-col justify-between gap-6 lg:items-start">
-            {/* Logo */}
             <div className="flex items-center gap-2 lg:justify-start">
               <Link href="/">
                 <Logo />
@@ -79,10 +77,7 @@ const Footer = () => {
                 <h3 className="mb-4 font-bold text-foreground uppercase tracking-wider text-xs">{section.title}</h3>
                 <ul className="space-y-3 text-sm text-muted-foreground">
                   {section.links.map((link, linkIdx) => (
-                    <li
-                      key={linkIdx}
-                      className="font-medium hover:text-primary transition-colors"
-                    >
+                    <li key={linkIdx} className="font-medium hover:text-primary transition-colors">
                       <Link href={link.href}>{link.name}</Link>
                     </li>
                   ))}

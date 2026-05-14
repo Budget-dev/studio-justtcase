@@ -1,18 +1,10 @@
 /**
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership security model. All private user data,
- * including profiles, carts, and orders, is isolated within a user-specific data tree.
- * Access is granted by matching the authenticated user's ID (request.auth.uid) with
- * the document path, ensuring users can only ever access their own information.
- * Publicly readable data, like the product catalog, is structurally segregated into a
- * separate top-level collection with different access controls.
+ * isolated within a user-specific data tree. Access is granted by matching the 
+ * authenticated user's ID (request.auth.uid) with the document path.
  *
- * Data Structure:
- * The data is organized into two main branches:
- * 1. /users/{userId}/... : A hierarchical structure containing all data private to a
- *    specific user. This includes their profile, cart, orders, and preferences.
- * 2. /products/{productId} : A flat, top-level collection for all product data, which
- *    is intended for public read access.
+ * Publicly readable data, like the product catalog, is structurally segregated.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -38,10 +30,8 @@ service cloud.firestore {
     // Universal Coupons
     // -------------------------------------------------------------------------
     match /coupons/{couponId} {
-      // Allow get for everyone so codes can be verified.
-      // Allow list only for admins OR if the query is restricted to active coupons.
-      allow get: if true; 
-      allow list: if isAdmin() || resource.data.active == true;
+      // Allow get/list for everyone if they are active, so checkout can verify them.
+      allow read: if isAdmin() || resource.data.active == true;
       allow write: if isAdmin();
     }
 
@@ -64,12 +54,11 @@ service cloud.firestore {
 
         match /items/{itemId} {
           allow get, list: if isOwner(userId) || isAdmin();
-          allow create: if isOwner(userId); // Allow creation during checkout
-          allow update, delete: if isAdmin(); // Immutable for users after creation
+          allow create: if isOwner(userId);
+          allow update, delete: if isAdmin();
         }
       }
       
-      // Allow user to manage their own cart
       match /cart/{cartId} {
         allow read, write: if isOwner(userId);
         match /items/{itemId} {

@@ -59,7 +59,6 @@ const Header = () => {
   const isHomePage = pathname === '/';
   const { user } = useUser();
 
-  // Navigation tracking for "Continue Shopping"
   useEffect(() => {
     const isCartOrCheckout = pathname === '/cart' || pathname.startsWith('/checkout');
     if (!isCartOrCheckout) {
@@ -75,7 +74,7 @@ const Header = () => {
     }
 
     const handleScroll = () => {
-      if (window.scrollY > 400) { // Approx height of banner section
+      if (window.scrollY > 400) {
         setIsSticky(true);
       } else {
         setIsSticky(false);
@@ -92,7 +91,6 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className={cn("container mx-auto flex h-16 items-center px-4 sm:px-6 lg:px-8 transition-all duration-300", isSticky && isHomePage ? 'justify-between' : '')}>
         
-        {/* Sticky Header for Homepage */}
         {isSticky && isHomePage ? (
           <>
             <div className="flex items-center gap-6">
@@ -111,7 +109,6 @@ const Header = () => {
               <SearchBar />
               <CartIcon />
               <UserNav />
-              {/* Mobile Menu for sticky state */}
               <div className="md:hidden">
                 <Sheet>
                   <SheetTrigger asChild>
@@ -171,7 +168,6 @@ const Header = () => {
             </div>
           </>
         ) : (
-          /* Default Header for all pages */
           <>
             <div className="flex-1 flex justify-start">
               <Link href="/" className="flex items-center">
@@ -180,10 +176,7 @@ const Header = () => {
             </div>
             
             <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-              <Link href="/" className="text-foreground/70 transition-colors hover:text-foreground">
-                Home
-              </Link>
-
+              <Link href="/" className="text-foreground/70 transition-colors hover:text-foreground">Home</Link>
               <DropdownMenu>
                 <DropdownMenuTrigger className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground focus:outline-none">
                   Protection <ChevronDown className="h-4 w-4" />
@@ -196,7 +189,6 @@ const Header = () => {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-
               <DropdownMenu>
                 <DropdownMenuTrigger className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground focus:outline-none">
                   Sound <ChevronDown className="h-4 w-4" />
@@ -209,18 +201,9 @@ const Header = () => {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-
-              <Link href="/products/view/gadgets" className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground">
-                Other gadgets
-              </Link>
-
-              <Link href="/about" className="text-foreground/70 transition-colors hover:text-foreground">
-                About
-              </Link>
-
-              <Link href="/contact" className="text-foreground/70 transition-colors hover:text-foreground">
-                Contact
-              </Link>
+              <Link href="/products/view/gadgets" className="text-foreground/70 transition-colors hover:text-foreground">Other gadgets</Link>
+              <Link href="/about" className="text-foreground/70 transition-colors hover:text-foreground">About</Link>
+              <Link href="/contact" className="text-foreground/70 transition-colors hover:text-foreground">Contact</Link>
             </nav>
 
             <div className="flex-1 flex items-center justify-end space-x-1 sm:space-x-2">
@@ -272,67 +255,42 @@ const Header = () => {
                          </SheetClose>
                       )}
                       <Separator className="mb-4" />
-
                       <SheetClose asChild>
                         <Link href="/" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
                           <Home className="h-5 w-5" /> Home
                         </Link>
                       </SheetClose>
-
                       <Accordion type="single" collapsible className="w-full text-muted-foreground text-lg">
                           <AccordionItem value="protection" className="border-b-0">
-                              <AccordionTrigger className="px-2.5 py-2 hover:no-underline hover:text-foreground [&[data-state=open]]:text-foreground">
-                                  <div className="flex items-center gap-4">
-                                      <Shield className="h-5 w-5" /> Protection
-                                  </div>
+                              <AccordionTrigger className="px-2.5 py-2 hover:no-underline hover:text-foreground">
+                                  <div className="flex items-center gap-4"><Shield className="h-5 w-5" /> Protection</div>
                               </AccordionTrigger>
                               <AccordionContent className="pl-12 pt-2 pb-0">
                                   <nav className="grid gap-3">
                                       {protectionLinks.map(link => (
-                                        <SheetClose key={link.label} asChild>
-                                          <Link href={link.href} className="text-muted-foreground hover:text-foreground">{link.label}</Link>
-                                        </SheetClose>
+                                        <SheetClose key={link.label} asChild><Link href={link.href}>{link.label}</Link></SheetClose>
                                       ))}
                                   </nav>
                               </AccordionContent>
                           </AccordionItem>
                       </Accordion>
-
                       <Accordion type="single" collapsible className="w-full text-muted-foreground text-lg">
                           <AccordionItem value="sound" className="border-b-0">
-                              <AccordionTrigger className="px-2.5 py-2 hover:no-underline hover:text-foreground [&[data-state=open]]:text-foreground">
-                                  <div className="flex items-center gap-4">
-                                      <Volume2 className="h-5 w-5" /> Sound
-                                  </div>
+                              <AccordionTrigger className="px-2.5 py-2 hover:no-underline hover:text-foreground">
+                                  <div className="flex items-center gap-4"><Volume2 className="h-5 w-5" /> Sound</div>
                               </AccordionTrigger>
                               <AccordionContent className="pl-12 pt-2 pb-0">
                                   <nav className="grid gap-3">
                                       {soundLinks.map(link => (
-                                        <SheetClose key={link.label} asChild>
-                                          <Link href={link.href} className="text-muted-foreground hover:text-foreground">{link.label}</Link>
-                                        </SheetClose>
+                                        <SheetClose key={link.label} asChild><Link href={link.href}>{link.label}</Link></SheetClose>
                                       ))}
                                   </nav>
                               </AccordionContent>
                           </AccordionItem>
                       </Accordion>
-                      
-                      <SheetClose asChild>
-                        <Link href="/products/view/gadgets" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
-                          <Cpu className="h-5 w-5" /> Other gadgets
-                        </Link>
-                      </SheetClose>
-
-                      <SheetClose asChild>
-                        <Link href="/about" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
-                          <Info className="h-5 w-5" /> About
-                        </Link>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Link href="/contact" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
-                          <Mail className="h-5 w-5" /> Contact
-                        </Link>
-                      </SheetClose>
+                      <SheetClose asChild><Link href="/products/view/gadgets" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"><Cpu className="h-5 w-5" /> Other gadgets</Link></SheetClose>
+                      <SheetClose asChild><Link href="/about" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"><Info className="h-5 w-5" /> About</Link></SheetClose>
+                      <SheetClose asChild><Link href="/contact" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"><Mail className="h-5 w-5" /> Contact</Link></SheetClose>
                     </nav>
                   </SheetContent>
                 </Sheet>
