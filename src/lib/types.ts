@@ -19,7 +19,11 @@ export type Product = {
   videoUrl?: string;
   specifications?: Specification[];
   offer?: string;
-  coupon?: string;
+  // Coupon Fields
+  couponCode?: string;
+  couponDiscount?: string;
+  showCoupon?: boolean;
+  // Internal calculation fields (optional, kept for compatibility if needed)
   couponDiscountType?: 'percentage' | 'fixed';
   couponDiscountValue?: number;
 };
@@ -66,10 +70,12 @@ export type Order = {
 // Represents a universal coupon code
 export type Coupon = {
   id: string;
-  code: string;
+  couponCode: string;
+  couponDiscount: string;
+  description: string;
+  active: boolean;
+  createdAt?: Timestamp;
+  // Internal calculation fields
   discountType: 'percentage' | 'fixed';
   discountValue: number;
-  isActive: boolean;
-  description?: string;
-  createdAt?: Timestamp;
 };
