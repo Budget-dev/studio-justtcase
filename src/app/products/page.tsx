@@ -3,8 +3,10 @@
 import ProductCard from '@/components/store/product-card';
 import { useProducts } from '@/context/product-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CompatibilityFilter } from '@/components/store/compatibility-filter';
 import type { Product } from '@/lib/types';
 import { PackageOpen } from 'lucide-react';
+import { useState, useMemo } from 'react';
 
 const ProductGrid = ({ products }: { products: Product[] }) => {
     if (products.length === 0) {
@@ -13,7 +15,7 @@ const ProductGrid = ({ products }: { products: Product[] }) => {
                 <PackageOpen className="mx-auto h-24 w-24 text-muted-foreground/50" />
                 <h2 className="mt-6 text-2xl font-semibold">No Products Found</h2>
                 <p className="mt-2 text-muted-foreground">
-                    There are currently no products available in this category.
+                    There are currently no products matching your selected device or category.
                 </p>
             </div>
         );
@@ -39,19 +41,31 @@ const productTabs = [
 
 export default function ProductsPage() {
   const { products } = useProducts();
+  const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
 
   const getProductsForTab = (tabValue: string): Product[] => {
     const protectionTypes = ['cases', 'tempered glasses', 'camera lens', 'straps', 'pop sockets'];
     const soundTypes = ['tws', 'neckbands', 'mini speakers', 'speakers', 'sound bars'];
     const lowerCaseValue = tabValue.toLowerCase().replace(/-/g, ' ');
 
+    let filtered = products;
+
+    // Apply device compatibility filter
+    if (selectedDevice) {
+        filtered = products.filter(p => 
+            p.compatibleModels?.includes(selectedDevice) || 
+            !p.compatibleModels || 
+            p.compatibleModels.length === 0
+        );
+    }
+
     if (lowerCaseValue === 'all') {
-      return products;
+      return filtered;
     }
     if (lowerCaseValue === 'gadgets') {
-      return products.filter(p => p.type && !protectionTypes.includes(p.type.toLowerCase()) && !soundTypes.includes(p.type.toLowerCase()));
+      return filtered.filter(p => p.type && !protectionTypes.includes(p.type.toLowerCase()) && !soundTypes.includes(p.type.toLowerCase()));
     }
-    return products.filter(p => p.type?.toLowerCase() === lowerCaseValue);
+    return filtered.filter(p => p.type?.toLowerCase() === lowerCaseValue);
   };
 
   return (
@@ -60,6 +74,12 @@ export default function ProductsPage() {
         <h1 className="font-headline text-4xl md:text-5xl font-bold">Our Collection</h1>
         <p className="mt-2 text-lg text-muted-foreground">Browse through our curated selection of premium accessories.</p>
       </div>
+
+      <CompatibilityFilter 
+        className="mt-12" 
+        selectedModel={selectedDevice} 
+        onFilterChange={setSelectedDevice} 
+      />
       
       <Tabs defaultValue="all" className="mt-10">
           <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 mx-auto max-w-2xl">

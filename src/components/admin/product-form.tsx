@@ -9,15 +9,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useProducts } from '@/context/product-context';
 import type { Product } from '@/lib/types';
-import { useEffect, useState } from 'react';
-import { Loader2, PlusCircle, Trash2, Upload, X } from 'lucide-react';
+import { useEffect, useState, useMemo } from 'react';
+import { Loader2, PlusCircle, Trash2, Upload, X, Search, Smartphone } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { useStorage } from '@/firebase';
-import { v4 as uuidv4 } from 'uuid';
+import { SUPPORTED_DEVICES } from '@/lib/devices';
+import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 
 const productSchema = z.object({
@@ -33,6 +33,7 @@ const productSchema = z.object({
   videoUrl: z.string().url().optional().or(z.literal('')),
   specifications: z.array(z.object({ name: z.string().min(1), value: z.string().min(1) })).optional(),
   offer: z.string().optional(),
+  compatibleModels: z.array(z.string()).optional().default([]),
   couponCode: z.string().optional(),
   couponDiscount: z.string().optional(),
   showCoupon: z.boolean().default(false),
@@ -70,7 +71,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
   const { addProduct, updateProduct } = useProducts();
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
-  const storage = useStorage();
+  const [modelSearch, setModelModelSearch] = useState('');
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -87,6 +88,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
       videoUrl: '',
       specifications: [],
       offer: '',
+      compatibleModels: [],
       couponCode: '',
       couponDiscount: '',
       showCoupon: false,
@@ -122,6 +124,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               videoUrl: product.videoUrl || '',
               specifications: product.specifications || [],
               offer: product.offer || '',
+              compatibleModels: product.compatibleModels || [],
               couponCode: product.couponCode || '',
               couponDiscount: product.couponDiscount || '',
               showCoupon: product.showCoupon || false,
@@ -143,6 +146,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               videoUrl: '',
               specifications: [],
               offer: '',
+              compatibleModels: [],
               couponCode: '',
               couponDiscount: '',
               showCoupon: false,
@@ -153,54 +157,6 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
       }
     }
   }, [product, open, form, prefilledType]);
-
-  const handleImageUpload = async (file: File) => {
-    if (!storage) throw new Error('Storage not available');
-    const storageRef = ref(storage, `products/${uuidv4()}-${file.name}`);
-    const snapshot = await uploadBytes(storageRef, file);
-    return await getDownloadURL(snapshot.ref);
-  };
-
-  const onMainImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        const url = await handleImageUpload(file);
-        form.setValue('imageUrl', url);
-        toast({ title: 'Image Uploaded' });
-      } catch (err) {
-        toast({ variant: 'destructive', title: 'Upload Failed' });
-      }
-    }
-  };
-
-  const onAddGalleryImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      try {
-        const currentImages = form.getValues('images') || [];
-        const newUrls = await Promise.all(Array.from(files).map(file => handleImageUpload(file)));
-        form.setValue('images', [...currentImages, ...newUrls]);
-        toast({ title: `${newUrls.length} images added to gallery` });
-      } catch (err) {
-        toast({ variant: 'destructive', title: 'Gallery Upload Failed' });
-      }
-    }
-  };
-
-  const onAddColorVariantImages = async (colorIndex: number, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      try {
-        const currentColorImages = form.getValues(`colors.${colorIndex}.images`) || [];
-        const newUrls = await Promise.all(Array.from(files).map(file => handleImageUpload(file)));
-        form.setValue(`colors.${colorIndex}.images`, [...currentColorImages, ...newUrls]);
-        toast({ title: `Images added to ${form.getValues(`colors.${colorIndex}.colorName`)}` });
-      } catch (err) {
-        toast({ variant: 'destructive', title: 'Variant Upload Failed' });
-      }
-    }
-  };
 
   const onSubmit = async (data: ProductFormValues) => {
     setIsSaving(true);
@@ -219,18 +175,40 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
         setIsSaving(false);
     }
   };
+
+  const filteredModels = useMemo(() => {
+    const search = modelSearch.toLowerCase();
+    const result: { brand: string; models: string[] }[] = [];
+    
+    Object.entries(SUPPORTED_DEVICES).forEach(([brand, models]) => {
+      const brandModels = models.filter(m => m.toLowerCase().includes(search));
+      if (brandModels.length > 0) {
+        result.push({ brand, models: brandModels });
+      }
+    });
+    return result;
+  }, [modelSearch]);
+
+  const toggleModel = (model: string) => {
+    const current = form.getValues('compatibleModels') || [];
+    if (current.includes(model)) {
+      form.setValue('compatibleModels', current.filter(m => m !== model));
+    } else {
+      form.setValue('compatibleModels', [...current, model]);
+    }
+  };
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle className="font-headline">{product ? 'Edit Product' : 'Add New Product'}</DialogTitle>
-          <DialogDescription>Manage colors, images, and variations.</DialogDescription>
+          <DialogDescription>Manage content, variants, and device compatibility.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col max-h-[80vh]">
             <ScrollArea className="flex-grow p-1 pr-3">
-              <div className="space-y-6">
+              <div className="space-y-8">
                 {/* Basic Info */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={form.control} name="name" render={({ field }) => (
@@ -264,56 +242,80 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
                    )}/>
                 </div>
 
+                {/* Compatibility Models */}
+                <div className="space-y-4 border p-4 rounded-md bg-blue-50/50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-800">
+                    <div className="flex items-center gap-2 mb-2">
+                        <Smartphone className="h-5 w-5 text-blue-600" />
+                        <h3 className="font-bold text-base text-blue-900 dark:text-blue-100">Compatible Models</h3>
+                    </div>
+                    
+                    <div className="relative mb-4">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search models (e.g. iPhone 16)" 
+                            value={modelSearch} 
+                            onChange={(e) => setModelModelSearch(e.target.value)}
+                            className="pl-9 bg-background"
+                        />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mb-4 min-h-[40px] p-2 border rounded-md bg-background">
+                        {form.watch('compatibleModels')?.length === 0 ? (
+                            <span className="text-sm text-muted-foreground italic">No models selected. Compatible with everything?</span>
+                        ) : (
+                            form.watch('compatibleModels').map(model => (
+                                <Badge key={model} variant="secondary" className="flex items-center gap-1">
+                                    {model}
+                                    <X className="h-3 w-3 cursor-pointer hover:text-destructive" onClick={() => toggleModel(model)} />
+                                </Badge>
+                            ))
+                        )}
+                    </div>
+
+                    <ScrollArea className="h-[200px] border rounded-md bg-background p-4">
+                        <div className="space-y-6">
+                            {filteredModels.map(({ brand, models }) => (
+                                <div key={brand} className="space-y-2">
+                                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{brand}</h4>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                        {models.map(model => (
+                                            <label key={model} className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer transition-colors">
+                                                <Checkbox 
+                                                    checked={form.watch('compatibleModels')?.includes(model)} 
+                                                    onCheckedChange={() => toggleModel(model)}
+                                                />
+                                                <span className="text-sm">{model}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                            {filteredModels.length === 0 && (
+                                <p className="text-center text-muted-foreground py-8">No matching models found.</p>
+                            )}
+                        </div>
+                    </ScrollArea>
+                </div>
+
                 {/* Media Section */}
                 <div className="space-y-4 border p-4 rounded-md bg-muted/20">
-                  <h3 className="font-bold text-sm">Main Display Media</h3>
-                  <div className="flex flex-wrap gap-4 items-start">
-                    <div className="space-y-2">
-                       <FormLabel>Main Product Image *</FormLabel>
-                       <div className="flex items-center gap-4">
-                          {form.watch('imageUrl') && (
-                            <div className="relative h-20 w-20 rounded border overflow-hidden">
-                              <Image src={form.watch('imageUrl')} alt="Preview" fill className="object-cover" />
-                            </div>
-                          )}
-                          <Button type="button" variant="outline" className="relative cursor-pointer">
-                            <Upload className="mr-2 h-4 w-4" /> Upload
-                            <Input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={onMainImageChange} />
-                          </Button>
-                       </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <FormLabel>Gallery Images</FormLabel>
-                    <div className="flex flex-wrap gap-2 mb-2">
-                      {form.watch('images')?.map((url, idx) => (
-                        <div key={idx} className="relative h-16 w-16 group">
-                          <Image src={url} alt="Gallery" fill className="object-cover rounded border" />
-                          <button 
-                            type="button" 
-                            className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => {
-                              const imgs = form.getValues('images') || [];
-                              form.setValue('images', imgs.filter((_, i) => i !== idx));
-                            }}
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    <Button type="button" variant="secondary" size="sm" className="relative">
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Gallery Images
-                      <Input type="file" multiple accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={onAddGalleryImage} />
-                    </Button>
-                  </div>
+                  <h3 className="font-bold text-sm">Product Images (URLs)</h3>
+                  <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Main Image URL *</FormLabel>
+                      <div className="flex gap-4 items-center">
+                        <FormControl><Input {...field} placeholder="https://..." /></FormControl>
+                        {field.value && <div className="relative h-12 w-12 rounded border shrink-0"><Image src={field.value} alt="Preview" fill className="object-cover" /></div>}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
                 </div>
 
                 {/* Color Variants */}
                 <div className="space-y-4 border p-4 rounded-md bg-accent/5 border-accent/20">
                     <div className="flex justify-between items-center">
-                        <h3 className="font-bold text-sm text-accent-foreground">Color Variants (Flipkart Style)</h3>
+                        <h3 className="font-bold text-sm text-accent-foreground">Color Variants (with unique images)</h3>
                         <Button type="button" variant="outline" size="sm" onClick={() => appendColor({ colorName: '', colorCode: '#000000', images: [], active: true })}>
                             <PlusCircle className="mr-2 h-4 w-4" /> Add Color
                         </Button>
@@ -348,37 +350,70 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
                                 </div>
 
                                 <div className="space-y-2">
-                                    <FormLabel>Color Specific Images</FormLabel>
-                                    <div className="flex flex-wrap gap-2 mb-2">
+                                    <FormLabel>Images for this Color (URLs)</FormLabel>
+                                    <div className="flex flex-col gap-2">
                                         {form.watch(`colors.${index}.images`)?.map((url, imgIdx) => (
-                                            <div key={imgIdx} className="relative h-14 w-14 group">
-                                                <Image src={url} alt="Variant" fill className="object-cover rounded border" />
-                                                <button 
-                                                    type="button" 
-                                                    className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100"
-                                                    onClick={() => {
+                                            <div key={imgIdx} className="flex gap-2">
+                                                <Input 
+                                                    value={url} 
+                                                    onChange={(e) => {
                                                         const current = form.getValues(`colors.${index}.images`);
-                                                        form.setValue(`colors.${index}.images`, current.filter((_, i) => i !== imgIdx));
+                                                        current[imgIdx] = e.target.value;
+                                                        form.setValue(`colors.${index}.images`, [...current]);
                                                     }}
-                                                >
-                                                    <X className="h-3 w-3" />
-                                                </button>
+                                                    placeholder="https://..."
+                                                />
+                                                <Button type="button" variant="destructive" size="icon" onClick={() => {
+                                                    const current = form.getValues(`colors.${index}.images`);
+                                                    form.setValue(`colors.${index}.images`, current.filter((_, i) => i !== imgIdx));
+                                                }}><Trash2 className="h-4 w-4" /></Button>
                                             </div>
                                         ))}
+                                        <Button type="button" variant="outline" size="sm" onClick={() => {
+                                            const current = form.getValues(`colors.${index}.images`) || [];
+                                            form.setValue(`colors.${index}.images`, [...current, '']);
+                                        }}><PlusCircle className="mr-2 h-4 w-4" /> Add Image URL</Button>
                                     </div>
-                                    <Button type="button" variant="outline" size="xs" className="relative h-8 text-xs">
-                                        <Upload className="mr-2 h-3 w-3" /> Upload Images for {form.watch(`colors.${index}.colorName`) || 'this color'}
-                                        <Input type="file" multiple accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => onAddColorVariantImages(index, e)} />
-                                    </Button>
                                 </div>
                             </div>
                         ))}
-                        {colorFields.length === 0 && (
-                            <p className="text-center py-4 text-sm text-muted-foreground italic border-2 border-dashed rounded-lg">
-                                No color variants added. Product will use generic gallery images.
-                            </p>
-                        )}
                     </div>
+                </div>
+
+                {/* Coupons */}
+                <div className="space-y-4 border p-4 rounded-md bg-yellow-50/50 dark:bg-yellow-900/10 border-yellow-100 dark:border-yellow-800">
+                    <h3 className="font-bold text-sm text-yellow-800 dark:text-yellow-200">Product Specific Coupon</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField control={form.control} name="couponCode" render={({ field }) => (
+                            <FormItem><FormLabel>Coupon Code</FormLabel><FormControl><Input {...field} placeholder="e.g. FLAT50" className="uppercase" /></FormControl></FormItem>
+                        )}/>
+                        <FormField control={form.control} name="couponDiscount" render={({ field }) => (
+                            <FormItem><FormLabel>Discount Label</FormLabel><FormControl><Input {...field} placeholder="e.g. 50% OFF" /></FormControl></FormItem>
+                        )}/>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="couponDiscountType" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Calculation Type</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="percentage">Percentage (%)</SelectItem>
+                                        <SelectItem value="fixed">Fixed Amount (₹)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </FormItem>
+                        )}/>
+                        <FormField control={form.control} name="couponDiscountValue" render={({ field }) => (
+                            <FormItem><FormLabel>Discount Value</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl></FormItem>
+                        )}/>
+                    </div>
+                    <FormField control={form.control} name="showCoupon" render={({ field }) => (
+                        <FormItem className="flex items-center gap-2 space-y-0">
+                            <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
+                            <FormLabel>Show coupon prominently on product page?</FormLabel>
+                        </FormItem>
+                    )}/>
                 </div>
 
                 {/* Specifications */}

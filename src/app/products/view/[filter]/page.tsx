@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import ProductCard from '@/components/store/product-card';
 import { useProducts } from '@/context/product-context';
+import { CompatibilityFilter } from '@/components/store/compatibility-filter';
 import type { Product } from '@/lib/types';
 import { PackageOpen } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
@@ -49,19 +50,30 @@ export default function FilteredProductsPage() {
   const config = categoryConfig[mainCategory as keyof typeof categoryConfig] || categoryConfig.gadgets;
   
   const [activeSubcategory, setActiveSubcategory] = useState('All');
+  const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
   
   const filteredProducts = useMemo(() => {
-    const categoryProducts = products.filter(p => {
+    let categoryProducts = products.filter(p => {
         const productMainCategory = getCategoryFromType(p.type);
         return productMainCategory === mainCategory;
     });
 
-    if (activeSubcategory === 'All') {
-      return categoryProducts;
+    // Apply subcategory filter
+    if (activeSubcategory !== 'All') {
+      categoryProducts = categoryProducts.filter(p => p.type?.toLowerCase() === activeSubcategory.toLowerCase());
     }
 
-    return categoryProducts.filter(p => p.type?.toLowerCase() === activeSubcategory.toLowerCase());
-  }, [products, mainCategory, activeSubcategory]);
+    // Apply device compatibility filter
+    if (selectedDevice) {
+        categoryProducts = categoryProducts.filter(p => 
+            p.compatibleModels?.includes(selectedDevice) || 
+            !p.compatibleModels || 
+            p.compatibleModels.length === 0
+        );
+    }
+
+    return categoryProducts;
+  }, [products, mainCategory, activeSubcategory, selectedDevice]);
 
   const groupedProducts = useMemo(() => {
     const groups: { [key: string]: Product[] } = {};
@@ -86,6 +98,12 @@ export default function FilteredProductsPage() {
             {config.description}
           </p>
         </div>
+        
+        <CompatibilityFilter 
+          className="mb-8" 
+          selectedModel={selectedDevice} 
+          onFilterChange={setSelectedDevice} 
+        />
       </div>
 
       {config.subcategories.length > 0 && (
@@ -133,7 +151,7 @@ export default function FilteredProductsPage() {
             <PackageOpen className="mx-auto h-24 w-24 text-muted-foreground/50" />
             <h2 className="mt-6 text-2xl font-semibold">No Products Found</h2>
             <p className="mt-2 text-muted-foreground">
-              There are currently no products for "{activeSubcategory}" in {config.title}.
+              There are currently no products for "{selectedDevice || activeSubcategory}" in {config.title}.
             </p>
           </div>
         )}

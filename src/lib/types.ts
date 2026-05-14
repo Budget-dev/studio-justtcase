@@ -26,6 +26,8 @@ export type Product = {
   videoUrl?: string;
   specifications?: Specification[];
   offer?: string;
+  // Compatibility
+  compatibleModels?: string[];
   // Coupon Fields
   couponCode?: string;
   couponDiscount?: string;
