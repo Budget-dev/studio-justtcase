@@ -9,12 +9,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useProducts } from '@/context/product-context';
+import { useStorage } from '@/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Product } from '@/lib/types';
-import { useEffect, useState } from 'react';
-import { Loader2, PlusCircle, Trash2, Image as ImageIcon } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Loader2, PlusCircle, Trash2, Image as ImageIcon, Upload } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
-import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { v4 as uuidv4 } from 'uuid';
 
 const productSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -22,7 +24,7 @@ const productSchema = z.object({
   price: z.coerce.number().positive('Price must be a positive number.'),
   category: z.string().min(1, 'Brand is required.'),
   type: z.string().optional(),
-  imageUrl: z.string().url('Please enter a valid image URL.'),
+  imageUrl: z.string().optional(), // Now updated via file upload
   imageHint: z.string().optional(),
   ratingText: z.string().min(1, 'Rating text is required.'),
   images: z.array(z.object({ url: z.string().url('Please enter a valid image URL.') })).optional(),
@@ -56,7 +58,11 @@ const BRANDS = [
 
 const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductFormProps) => {
   const { addProduct, updateProduct } = useProducts();
+  const storage = useStorage();
   const [isSaving, setIsSaving] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const form = useForm<ProductFormValues>({
@@ -110,6 +116,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               couponDiscountType: product.couponDiscountType || 'percentage',
               couponDiscountValue: product.couponDiscountValue || 0,
           });
+          setPreviewUrl(product.imageUrl);
       } else {
           form.reset({
               name: '',
@@ -128,15 +135,43 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               couponDiscountType: 'percentage',
               couponDiscountValue: 0,
           });
+          setPreviewUrl(null);
       }
+      setSelectedFile(null);
     }
   }, [product, open, form, prefilledType]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+    }
+  };
+
+  const uploadImage = async (file: File): Promise<string> => {
+    const storageRef = ref(storage, `products/main-images/${uuidv4()}-${file.name}`);
+    const snapshot = await uploadBytes(storageRef, file);
+    return getDownloadURL(snapshot.ref);
+  };
 
   const onSubmit = async (data: ProductFormValues) => {
     setIsSaving(true);
     try {
+        let finalImageUrl = product?.imageUrl || '';
+
+        if (selectedFile) {
+          finalImageUrl = await uploadImage(selectedFile);
+        } else if (!product && !selectedFile) {
+          toast({ variant: 'destructive', title: 'Error', description: 'Please select a product image.' });
+          setIsSaving(false);
+          return;
+        }
+
         const productData = {
           ...data,
+          imageUrl: finalImageUrl,
           images: data.images?.map(img => img.url) || [],
         };
 
@@ -166,7 +201,7 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
         <DialogHeader>
           <DialogTitle className="font-headline">{product ? 'Edit Product' : 'Add New Product'}</DialogTitle>
           <DialogDescription>
-            Enter the details for the product. Use hosted image URLs (e.g., from Unsplash, Cloudinary, etc.).
+            Enter the details for the product. Upload an image from your device.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -219,31 +254,34 @@ const ProductForm = ({ open, onOpenChange, product, prefilledType }: ProductForm
               </div>
               
               <div className="space-y-4 border p-4 rounded-md">
-                <h3 className="font-semibold text-sm">Product Images (URLs)</h3>
-                <FormField
-                    control={form.control}
-                    name="imageUrl"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Main Image URL</FormLabel>
-                            <div className="flex gap-4 items-start">
-                              <div className="flex-grow">
-                                <FormControl>
-                                    <Input placeholder="https://example.com/image.jpg" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </div>
-                              {field.value && (
-                                <div className="relative h-12 w-12 rounded border overflow-hidden flex-shrink-0">
-                                  <img src={field.value} alt="Preview" className="object-cover h-full w-full" />
-                                </div>
-                              )}
-                            </div>
-                        </FormItem>
+                <h3 className="font-semibold text-sm">Product Image</h3>
+                <div className="flex flex-col gap-4">
+                  <FormLabel>Upload Product Image</FormLabel>
+                  <div className="flex items-center gap-4">
+                    <div 
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex-grow flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-6 cursor-pointer hover:bg-muted transition-colors"
+                    >
+                      <Upload className="h-8 w-8 text-muted-foreground mb-2" />
+                      <p className="text-sm text-muted-foreground">Click to select an image</p>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        onChange={handleFileChange} 
+                        accept="image/*" 
+                        className="hidden" 
+                      />
+                    </div>
+                    {previewUrl && (
+                      <div className="relative h-24 w-24 rounded border overflow-hidden flex-shrink-0">
+                        <img src={previewUrl} alt="Preview" className="object-cover h-full w-full" />
+                      </div>
                     )}
-                />
+                  </div>
+                  {selectedFile && <p className="text-xs text-muted-foreground">Selected: {selectedFile.name}</p>}
+                </div>
                 
-                <div className="space-y-4">
+                <div className="space-y-4 mt-6">
                   <FormLabel>Additional Image URLs</FormLabel>
                   {imageFields.map((field, index) => (
                     <div key={field.id} className="flex gap-2 items-start">
