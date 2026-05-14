@@ -5,6 +5,13 @@ export type Specification = {
   value: string;
 };
 
+export type ColorVariant = {
+  colorName: string;
+  colorCode: string;
+  images: string[];
+  active: boolean;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -23,9 +30,11 @@ export type Product = {
   couponCode?: string;
   couponDiscount?: string;
   showCoupon?: boolean;
-  // Internal calculation fields (optional, kept for compatibility if needed)
+  // Calculation fields
   couponDiscountType?: 'percentage' | 'fixed';
   couponDiscountValue?: number;
+  // Color Variants
+  colors?: ColorVariant[];
 };
 
 export type CartItem = {

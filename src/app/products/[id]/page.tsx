@@ -5,17 +5,17 @@ import { useCart } from '@/context/cart-context';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { notFound, useParams } from 'next/navigation';
-import { ShoppingCart, Tag, Sparkles, Film, Check, Copy, CheckCircle2 } from 'lucide-react';
+import { ShoppingCart, Tag, Sparkles, Film, Check, Copy, CheckCircle2, Palette } from 'lucide-react';
 import ProductCard from '@/components/store/product-card';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import type { Coupon } from '@/lib/types';
+import type { Coupon, Product, ColorVariant } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 const CouponCard = ({ code, discount, description, isLimited = false }: { code: string, discount: string, description?: string, isLimited?: boolean }) => {
@@ -65,7 +65,24 @@ export default function ProductDetailPage() {
   
   const product = getProductById(params.id);
 
-  const [mainMedia, setMainMedia] = useState({ type: 'image', url: product?.imageUrl || '' });
+  // Variant State
+  const activeVariants = useMemo(() => product?.colors?.filter(c => c.active) || [], [product]);
+  const [selectedColorIndex, setSelectedColorIndex] = useState(0);
+  
+  // Media State
+  const [mainMedia, setMainMedia] = useState({ type: 'image', url: '' });
+
+  // Reset main media when selected color changes
+  useEffect(() => {
+    if (activeVariants.length > 0 && activeVariants[selectedColorIndex]) {
+        const colorImages = activeVariants[selectedColorIndex].images;
+        if (colorImages && colorImages.length > 0) {
+            setMainMedia({ type: 'image', url: colorImages[0] });
+        }
+    } else if (product) {
+        setMainMedia({ type: 'image', url: product.imageUrl });
+    }
+  }, [selectedColorIndex, activeVariants, product]);
 
   // Fetch Universal Coupons
   const universalCouponsQuery = useMemoFirebase(() => {
@@ -79,11 +96,19 @@ export default function ProductDetailPage() {
     notFound();
   }
   
-  const mediaThumbnails = [
-    { type: 'image', url: product.imageUrl },
-    ...(product.images || []).map(url => ({ type: 'image' as const, url })),
-    ...(product.videoUrl ? [{ type: 'video' as const, url: product.videoUrl }] : []),
-  ];
+  const mediaThumbnails = useMemo(() => {
+    // If a color variant is selected, only show its images
+    if (activeVariants.length > 0 && activeVariants[selectedColorIndex]) {
+        return activeVariants[selectedColorIndex].images.map(url => ({ type: 'image' as const, url }));
+    }
+    
+    // Otherwise fallback to global gallery
+    return [
+      { type: 'image' as const, url: product.imageUrl },
+      ...(product.images || []).map(url => ({ type: 'image' as const, url })),
+      ...(product.videoUrl ? [{ type: 'video' as const, url: product.videoUrl }] : []),
+    ];
+  }, [product, activeVariants, selectedColorIndex]);
 
   const relatedProducts = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
 
@@ -93,15 +118,17 @@ export default function ProductDetailPage() {
         <div>
           <Card>
             <CardContent className="p-4">
-              <div className="aspect-square relative mb-4 rounded-lg overflow-hidden border">
+              <div className="aspect-square relative mb-4 rounded-lg overflow-hidden border bg-muted/20">
                 {mainMedia.type === 'image' ? (
-                  <Image
-                    src={mainMedia.url}
-                    alt={product.name}
-                    data-ai-hint={product.imageHint}
-                    fill
-                    className="object-cover"
-                  />
+                  mainMedia.url ? (
+                    <Image
+                      src={mainMedia.url}
+                      alt={product.name}
+                      data-ai-hint={product.imageHint}
+                      fill
+                      className="object-cover transition-all duration-300 animate-in fade-in"
+                    />
+                  ) : <div className="w-full h-full flex items-center justify-center text-muted-foreground">No Preview</div>
                 ) : (
                   <iframe 
                     src={mainMedia.url} 
@@ -117,7 +144,10 @@ export default function ProductDetailPage() {
                   <button 
                     key={index}
                     onClick={() => setMainMedia(media)} 
-                    className={cn("relative h-16 w-16 rounded-md overflow-hidden border-2 transition shrink-0", mainMedia.url === media.url ? 'border-primary' : 'border-transparent')}
+                    className={cn(
+                        "relative h-16 w-16 rounded-md overflow-hidden border-2 transition shrink-0", 
+                        mainMedia.url === media.url ? 'border-primary shadow-sm' : 'border-transparent opacity-70 hover:opacity-100'
+                    )}
                   >
                     {media.type === 'image' ? (
                       <Image src={media.url} alt={`Thumbnail ${index + 1}`} fill className="object-cover" />
@@ -142,8 +172,41 @@ export default function ProductDetailPage() {
                 <Badge variant="outline" className="text-muted-foreground border-muted-foreground/30">Free Shipping</Badge>
             </div>
           </div>
+
+          {/* Color Variant Selector */}
+          {activeVariants.length > 0 && (
+            <div className="space-y-4 pt-2">
+                <div className="flex items-center gap-2">
+                    <Palette className="h-5 w-5 text-muted-foreground" />
+                    <h3 className="font-bold text-lg">Color: <span className="text-primary">{activeVariants[selectedColorIndex].colorName}</span></h3>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                    {activeVariants.map((color, idx) => (
+                        <button
+                            key={idx}
+                            onClick={() => setSelectedColorIndex(idx)}
+                            className={cn(
+                                "group relative flex flex-col items-center gap-1.5 p-1 rounded-full transition-all",
+                                selectedColorIndex === idx ? "ring-2 ring-primary ring-offset-2" : "hover:scale-110"
+                            )}
+                            title={color.colorName}
+                        >
+                            <div 
+                                className="h-10 w-10 rounded-full border border-black/10 shadow-inner"
+                                style={{ backgroundColor: color.colorCode }}
+                            />
+                            {selectedColorIndex === idx && (
+                                <div className="absolute -bottom-6 whitespace-nowrap bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                                    {color.colorName}
+                                </div>
+                            )}
+                        </button>
+                    ))}
+                </div>
+            </div>
+          )}
           
-          <div className="space-y-4">
+          <div className="space-y-4 pt-4">
              <div className="flex items-center gap-2">
                 <Tag className="h-5 w-5 text-primary" />
                 <h3 className="font-bold text-lg">Offers & Coupons</h3>
